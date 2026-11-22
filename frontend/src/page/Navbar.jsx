@@ -100,12 +100,15 @@ export default function Navbar() {
     user = null;
   }
 
-  // Role অনুযায়ী Dashboard route ঠিক করা
+  // Role অনুযায়ী Dashboard route ঠিক করা
+  const role = user?.role?.toLowerCase();
   const dashboardRoute =
-    user?.role === "admin"
+    role === "admin"
       ? "/dashboard"
-      : user?.role === "teacher"
+      : role === "teacher"
       ? "/teacher-dashboard"
+      : role === "student"
+      ? "/student/dashboard"
       : null;
 
   const loginCards = [
