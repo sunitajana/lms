@@ -113,7 +113,7 @@ export default function Navbar() {
 
   const loginCards = [
     {
-      role: "student",
+      role: "student",  
       title: "Student Login",
       subtitle: "Access your courses, notes & progress",
       icon: "🎓",
