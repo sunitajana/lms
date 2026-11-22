@@ -108,7 +108,7 @@ export default function Navbar() {
       : role === "teacher"
       ? "/teacher-dashboard"
       : role === "student"
-      ? "/student/dashboard"
+      ? "/student-dashboard"
       : null;   
 
   const loginCards = [
