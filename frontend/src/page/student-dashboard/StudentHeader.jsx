@@ -1,98 +1,91 @@
 import React from "react";
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const StudentHeader = ({ setSidebarOpen }) => {
   const location = useLocation();
+  const navigate = useNavigate();
 
-  let user = null;
-  try {
-    const userString = localStorage.getItem("user");
-    user = userString ? JSON.parse(userString) : null;
-  } catch (error) {
-    user = null;
-  }
+  const storedUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || {};
+    } catch {
+      return {};
+    }
+  })();
 
-  const displayName = user?.name || user?.fullName || "Student";
-  const displayEmail = user?.email || "Student Account";
-  const initials = displayName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+  const studentName = storedUser?.name || storedUser?.username || "Student";
 
-  const pageMeta = location.pathname.includes("/attendance")
-    ? {
-        title: "Attendance Portal",
-        subtitle: "Mark In, Mark Out & view your daily logs",
-      }
-    : {
-        title: "Student Hub",
-        subtitle: "LearnNext Student Control Panel",
-      };
+  const getCurrentPageTitle = () => {
+    if (location.pathname === "/student/attendance") return "My Attendance";
+    return "Dashboard Overview";
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("user");
+    navigate("/");
+  };
 
   return (
-    <header className="sunita_student_header sticky top-0 z-20 flex h-20 items-center justify-between border-b border-indigo-100/80 bg-white/90 px-4 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:px-6 lg:px-8">
-      <div className="flex items-center gap-3.5">
+    <header className="sunita_topbar sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 sm:px-6 backdrop-blur-md">
+      <div className="flex items-center gap-3">
         <button
           onClick={() => setSidebarOpen(true)}
-          className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-2 text-indigo-700 transition hover:bg-indigo-100 lg:hidden"
+          className="rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600 lg:hidden"
         >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
 
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-ping"></span>
-              LEARNNEXT PRO
-            </span>
-            <span className="hidden text-[11px] font-medium text-slate-400 sm:inline">
-              {pageMeta.subtitle}
-            </span>
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+            <span>Student</span>
+            <span>/</span>
+            <span className="font-semibold text-indigo-600">{getCurrentPageTitle()}</span>
           </div>
-          <h1 className="mt-0.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-lg font-extrabold tracking-tight text-transparent sm:text-xl">
-            {pageMeta.title}
-          </h1>
+          <h2 className="text-base font-extrabold leading-tight tracking-tight text-slate-900 sm:text-lg">
+            {getCurrentPageTitle()}
+          </h2>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <Link
-          to="/"
-          className="hidden items-center gap-1.5 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 sm:inline-flex"
-        >
-          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-          Home
-        </Link>
+        <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 md:inline-flex">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+          System Active
+        </span>
 
-        <div className="flex items-center gap-2.5 rounded-2xl border border-indigo-100/90 bg-gradient-to-r from-indigo-50/60 via-white to-purple-50/60 p-1.5 pr-3.5 shadow-xs">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-xs font-extrabold text-white shadow-sm ring-2 ring-white">
-            <span>{initials}</span>
-            {user?.image && (
-              <img
-                src={user.image}
-                alt={displayName}
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            )}
+        <div className="hidden h-6 w-[1px] bg-slate-200 md:block"></div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="hidden text-right sm:block">
+            <p className="text-xs font-bold text-slate-800">{studentName}</p>
+            <p className="text-[11px] font-medium text-indigo-600">Student</p>
           </div>
-          <div className="hidden text-left sm:block">
-            <p className="text-xs font-extrabold leading-tight text-slate-900">
-              {displayName}
-            </p>
-            <p className="max-w-[140px] truncate text-[10px] font-medium text-slate-500">
-              {displayEmail}
-            </p>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-extrabold text-white shadow-sm shadow-indigo-600/20 ring-2 ring-indigo-100">
+            {studentName.slice(0, 1).toUpperCase()}
           </div>
         </div>
+
+        <div className="h-6 w-[1px] bg-slate-200"></div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          title="Logout"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3.5 py-2 text-xs font-bold text-rose-600 shadow-2xs transition-all hover:bg-rose-600 hover:text-white hover:shadow-md hover:shadow-rose-600/20 active:scale-[0.98]"
+        >
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            />
+          </svg>
+          <span className="hidden sm:inline">Logout</span>
+        </button>
       </div>
     </header>
   );

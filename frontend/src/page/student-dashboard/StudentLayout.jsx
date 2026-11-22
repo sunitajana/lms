@@ -7,12 +7,17 @@ const StudentLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="sunita_student_layout flex min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 text-slate-900">
+    <div className="sunita_admin_wrapper flex h-screen overflow-hidden bg-[#F1F5F9] font-sans text-slate-900">
+      {/* Left Sidebar */}
       <StudentSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Right Content Column */}
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {/* Sticky Glass Topbar */}
         <StudentHeader setSidebarOpen={setSidebarOpen} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+
+        {/* Independent Scrollable Page Content */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
