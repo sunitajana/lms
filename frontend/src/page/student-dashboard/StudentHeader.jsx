@@ -128,4 +128,4 @@ const StudentHeader = ({ setSidebarOpen }) => {
   );
 };
 
-export default StudentHeader;
+export default StudentHeader;  
