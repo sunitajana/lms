@@ -25,10 +25,15 @@ import ManageCourseContent from "./page/teacher-dashboard/ManageCourseContent.js
 import EnrolledStudents from "./page/teacher-dashboard/EnrolledStudents.jsx";
 import TeacherEarnings from "./page/teacher-dashboard/TeacherEarnings.jsx";
 import TeacherProfile from "./page/teacher-dashboard/TeacherProfile.jsx";
+
+// ✅ 1. Notun: Student Dashboard Imports
+import StudentLayout from "./page/student-dashboard/StudentLayout.jsx";
+import StudentDashboard from "./page/student-dashboard/StudentDashboard.jsx";
+import StudentMarkAttendance from "./page/student-dashboard/StudentMarkAttendance.jsx";
+
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 
-// ✅ FIXED RequireAuth Component
 function RequireAuth({ allowedRole }) {
   const token = localStorage.getItem("token");
   const userString = localStorage.getItem("user");
@@ -40,18 +45,15 @@ function RequireAuth({ allowedRole }) {
     user = null;
   }
 
-  // Token ba user na thakle Login page-e pathabe
   if (!token || !user) {
     return <Navigate to="/Login" replace />;
   }
 
-  // Case-insensitive role check ("Teacher" ba "teacher" duitoi kaj korbe)
   const currentRole = user?.role?.toLowerCase();
   if (allowedRole && currentRole !== allowedRole.toLowerCase()) {
     return <Navigate to="/" replace />;
   }
 
-  // Sudhu tokhon-i block korbe jodi backend explicit "pending" ba "rejected" pathay
   if (
     allowedRole === "teacher" &&
     user?.status &&
@@ -97,6 +99,15 @@ function App() {
             <Route path="students" element={<EnrolledStudents />} />
             <Route path="earnings" element={<TeacherEarnings />} />
             <Route path="profile" element={<TeacherProfile />} />
+          </Route>
+        </Route>
+
+        {/* ✅ 2. Notun: Protected Student Dashboard Routes */}
+        <Route element={<RequireAuth allowedRole="student" />}>
+          <Route path="/student" element={<StudentLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<StudentDashboard />} />
+            <Route path="attendance" element={<StudentMarkAttendance />} />
           </Route>
         </Route>
       </Routes>

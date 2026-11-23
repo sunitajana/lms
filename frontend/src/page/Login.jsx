@@ -79,12 +79,14 @@ export default function Login({
         localStorage.setItem("token", response.data.token);
         localStorage.setItem("user", JSON.stringify(userData));
 
-        let redirectPath = "/";
-        if (userRole === "admin") {
-          redirectPath = "/dashboard";
-        } else if (userRole === "teacher") {
-          redirectPath = "/teacher-dashboard";
-        }
+       let redirectPath = "/";
+if (userRole === "admin") {
+  redirectPath = "/dashboard";
+} else if (userRole === "teacher") {
+  redirectPath = "/teacher-dashboard";
+} else if (userRole === "student") {
+  redirectPath = "/student/dashboard";
+}
 
         setTimeout(() => {
           if (isModal) {
