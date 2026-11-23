@@ -581,5 +581,5 @@ export default function TeacherEarnings() {
         </div>        
       )}
     </div>
-  );
+  );   
 }
