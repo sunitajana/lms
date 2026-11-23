@@ -47,6 +47,17 @@ export default function TeacherProfile() {
 
   return (
     <div className="sunitajana_teacher_profile min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_profile_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-4xl space-y-6">
         {/* Top Cover + Profile Card */}
         <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-lg shadow-indigo-950/5">
@@ -88,7 +99,7 @@ export default function TeacherProfile() {
             </div>
           </div>
 
-          {/* ✅ FIXED Profile Info Section (No Banner Overlap) */}
+          {/* Profile Info Section (Clean White Background Below Banner) */}
           <div className="relative px-6 pb-8 sm:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               {/* Left: Overlapping Avatar + White-Background Name Block */}
@@ -105,20 +116,30 @@ export default function TeacherProfile() {
                 </div>
 
                 {/* Name & Details sit completely below banner on clean white background */}
-                <div className="pt-1 sm:pt-4">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-extrabold capitalize tracking-tight text-slate-900">
+                <div className="pt-1 text-left sm:pt-4">
+                  <div className="flex flex-wrap items-center justify-start gap-2.5">
+                    <div
+                      role="heading"
+                      aria-level="1"
+                      style={{
+                        fontSize: "38px",
+                        lineHeight: "1.2",
+                        textAlign: "left",
+                        marginBottom: "10px",
+                      }}
+                      className="sunitajana_profile_heading font-extrabold capitalize tracking-tight text-slate-900"
+                    >
                       {profileData.name}
-                    </h1>
+                    </div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-bold capitalize text-emerald-700 ring-1 ring-inset ring-emerald-500/30">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                       {profileData.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-indigo-600">
+                  <p className="mt-1 text-left text-sm font-semibold text-indigo-600">
                     {profileData.designation}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-slate-500">
+                  <p className="mt-0.5 text-left text-xs font-medium text-slate-500">
                     {profileData.email}
                   </p>
                 </div>
@@ -223,8 +244,8 @@ export default function TeacherProfile() {
                 </div>
               </form>
             ) : (
-              <div className="mt-6 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-600">
-                <p className="mb-1 font-bold uppercase tracking-wider text-slate-400 text-[10px]">
+              <div className="mt-6 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 text-left text-xs leading-relaxed text-slate-600">
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   About Instructor
                 </p>
                 {profileData.bio}
@@ -253,7 +274,7 @@ export default function TeacherProfile() {
                   />
                 </svg>
               </span>
-              <div>
+              <div className="text-left">
                 <h3 className="text-sm font-extrabold text-slate-900">
                   Account Credentials
                 </h3>
@@ -323,7 +344,7 @@ export default function TeacherProfile() {
                   />
                 </svg>
               </span>
-              <div>
+              <div className="text-left">
                 <h3 className="text-sm font-extrabold text-slate-900">
                   Studio Permissions
                 </h3>
