@@ -33,7 +33,7 @@ app.use("/api/admin", adminRouter);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/course", CreateCourse);
 app.use("/api/teacher", attandanceRouter);
-app.use("/api/student", studentAttandanceRouterattandanceRouter);
+app.use("/api/student", studentAttandanceRouter);
 
 // ISTDate();
 const PORT = 5000;
