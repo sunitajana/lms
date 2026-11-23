@@ -12,6 +12,7 @@ import paymentRoutes from "./routes/payment.routes.js"; // hyphen (-) thik kora 
 import CreateCourse from "./routes/course.routes.js"
 // import { ISTDate } from "./utils/ISTDate.js";
 import attandanceRouter from "./routes/attandance.routes.js"
+import studentAttandanceRouter from "./routes/student.routes.js";
 const app = express();
 //server ta tik vabe run korar jono
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
@@ -32,6 +33,7 @@ app.use("/api/admin", adminRouter);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/course", CreateCourse);
 app.use("/api/teacher", attandanceRouter);
+app.use("/api/student", studentAttandanceRouterattandanceRouter);
 
 // ISTDate();
 const PORT = 5000;
