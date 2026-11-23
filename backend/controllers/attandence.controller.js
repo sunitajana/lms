@@ -136,21 +136,26 @@ export async function getTodayTeacherAttendance(req, res) {
 
 export async function getAttandanceHistroy(req, res) {
     try {
-        const teacherId = req.user._id;
+        const teacherId = req.user._id || req.user.id;
 
-        const Attendance = (await Attandence.find({ teacherId }).select("name,date,markin,markout,totalduration")).sort({date:-1});
-
-        
+        const Attendance = await Attandence.find({
+            
+                teacher: teacherId 
+            
+        })
+        .populate("teacher", "name email")
+        .select("name teacher date markin markout totalduration status approvalStatus createdAt")
+        .sort({ createdAt: -1 });
 
         return res.status(200).json({
-            success:true,
-            massage:"fetch all attandence",
-            count:Attendance.length,Attendance
+            success: true,
+            message: "Fetched all attendance history successfully",
+            count: Attendance.length,
+            Attendance
         });
     } catch (error) {
         return res.status(500).json({
-            success:false,
-
+            success: false,
             message: "Server error occurred",
             error: error.message
         });
