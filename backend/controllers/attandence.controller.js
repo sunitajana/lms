@@ -131,3 +131,34 @@ export async function getTodayTeacherAttendance(req, res) {
         });
     }
 }
+
+
+
+export async function get(req, res) {
+    try {
+        const teacher = req.user._id;
+        const date = ISTDate();
+
+        const todayAttendance = await Attandence.findOne({ teacher, date });
+
+        if (!todayAttendance) {
+            return res.status(200).json({
+                markedIn: false,
+                status: "absent",
+                attandance: null
+            });
+        }
+
+        return res.status(200).json({
+            markedIn: true,
+            status: todayAttendance.status || "present",
+            attandance: todayAttendance
+        });
+    } catch (error) {
+        console.error("Get Today Attendance Error:", error);
+        return res.status(500).json({
+            message: "Server error occurred",
+            error: error.message
+        });
+    }
+}
