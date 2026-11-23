@@ -29,7 +29,7 @@ export async function approveTeacher(req, res) {
     } catch (error) {
         console.error("Error approving teacher:", error);
         return res.status(500).json({ message: "Server error occurred" });
-    }
+    }    
 }
 
 export async function rejectTeacher(req, res) {
