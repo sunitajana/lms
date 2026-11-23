@@ -138,23 +138,19 @@ export async function getAttandanceHistroy(req, res) {
     try {
         const teacherId = req.user._id;
 
-        const Attendance = await Attandence.find({ teacher, date });
+        const Attendance = (await Attandence.find({ teacherId }).select("name,date,markin,markout,totalduration")).sort({date:-1});
 
-        if (!todayAttendance) {
-            return res.status(200).json({
-                markedIn: false,
-                status: "absent",
-                attandance: null
-            });
-        }
+        
 
         return res.status(200).json({
-            markedIn: true,
-            status: todayAttendance.status || "present",
-            attandance: todayAttendance
+            success:true,
+            massage:"fetch all attandence",
+            count:Attendance.length,Attendance
         });
     } catch (error) {
         return res.status(500).json({
+            success:false,
+
             message: "Server error occurred",
             error: error.message
         });
