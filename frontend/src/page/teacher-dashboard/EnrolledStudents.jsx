@@ -202,11 +202,23 @@ export default function EnrolledStudents() {
 
   return (
     <div className="sunitajana_enrolled_students min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_enrolled_students_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left sm:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping"></span>
                 STUDENT ROSTER
@@ -215,10 +227,20 @@ export default function EnrolledStudents() {
                 Course Enrollments
               </span>
             </div>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_enrolled_students_heading mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+            >
               Enrolled Students Directory
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs sm:text-sm text-slate-500">
               View learners who purchased your courses, track completion progress, and inspect enrollment details.
             </p>
           </div>
