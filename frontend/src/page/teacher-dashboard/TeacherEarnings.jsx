@@ -578,7 +578,7 @@ export default function TeacherEarnings() {
               </button>
             </div>
           </div>
-        </div>
+        </div>        
       )}
     </div>
   );
