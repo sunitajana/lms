@@ -38,7 +38,7 @@ export default function CreateCourse() {
     });
   };
 
-  // ছবিকে অটো-কম্প্রেস করে ছোট সাইজের Base64 তৈরি করা (যাতে Express 100KB লিমিট ক্রস না করে)
+  // Auto-compress image to create a small Base64 string (so it does not exceed the Express 100KB limit)
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -55,7 +55,7 @@ export default function CreateCourse() {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const maxWidth = 800; // থাম্বনেইলের জন্য আদর্শ প্রস্থ
+        const maxWidth = 800; // Ideal width for thumbnail
         const scale = img.width > maxWidth ? maxWidth / img.width : 1;
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
@@ -63,7 +63,7 @@ export default function CreateCourse() {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        // JPEG ফরম্যাটে 0.7 কোয়ালিটিতে কম্প্রেস করলে সাইজ ~40-60KB এর মধ্যে থাকে
+        // Compressing in JPEG format at 0.7 quality keeps the size within ~40-60KB
         const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
         setFormData((prev) => ({
           ...prev,
@@ -128,11 +128,23 @@ export default function CreateCourse() {
 
   return (
     <div className="sunitajana_create_course min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_create_course_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left sm:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-ping"></span>
                 COURSE BUILDER
@@ -141,10 +153,20 @@ export default function CreateCourse() {
                 Step 1 of 2 • Course Details
               </span>
             </div>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_create_course_heading mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+            >
               Create New Course
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs sm:text-sm text-slate-500">
               Set up your course title, category, ImageKit thumbnail, and pricing. You will add video lectures next.
             </p>
           </div>
