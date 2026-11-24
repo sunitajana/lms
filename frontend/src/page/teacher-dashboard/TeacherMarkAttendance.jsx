@@ -247,6 +247,19 @@ const TeacherMarkAttendance = () => {
 
   return (
     <div className="sunitajana_clean_attendance min-h-screen bg-[#F4F7FB] p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_white_teacher_name,
+        .sunitajana_white_teacher_name * {
+          color: #FFFFFF !important;
+          -webkit-text-fill-color: #FFFFFF !important;
+          font-size: 26px !important;
+          line-height: 1.25 !important;
+          text-align: left !important;
+          margin: 8px 0 4px 0 !important;
+          padding: 0 !important;
+        }
+      `}</style>
+
       <div className="mx-auto max-w-6xl space-y-6">
         {/* 1. EXECUTIVE SLATE-INDIGO PROFILE & IST CLOCK BANNER */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white shadow-xl shadow-slate-900/15 ring-1 ring-white/10">
@@ -267,20 +280,8 @@ const TeacherMarkAttendance = () => {
                   Faculty Attendance Portal
                 </span>
 
-                <div
-                  role="heading"
-                  aria-level="1"
-                  style={{
-                    fontSize: "26px",
-                    lineHeight: "1.25",
-                    textAlign: "left",
-                    margin: "8px 0 4px 0",
-                    padding: "0",
-                    color: "#FFFFFF",
-                  }}
-                  className="font-bold tracking-tight !text-white"
-                >
-                  {teacherName}
+                <div className="sunitajana_white_teacher_name font-bold tracking-tight">
+                  <span>{teacherName}</span>
                 </div>
 
                 <p className="text-left text-xs font-medium text-slate-300">
