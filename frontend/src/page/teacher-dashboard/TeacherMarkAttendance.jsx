@@ -48,7 +48,6 @@ const TeacherMarkAttendance = () => {
   const resolveFormattedDuration = (att) => {
     if (!att) return null;
 
-    // 1. If backend already sends formatted string with minutes/seconds (e.g., "01h 12m 30s" or "12m 30s")
     if (
       typeof att.activeTime === "string" &&
       (att.activeTime.includes("m") || att.activeTime.includes("s"))
@@ -62,7 +61,6 @@ const TeacherMarkAttendance = () => {
       return att.totalduration;
     }
 
-    // 2. Calculate exact difference from createdAt (MarkIn) and updatedAt (MarkOut)
     if (att.markout && att.createdAt && att.updatedAt) {
       const startMs = new Date(att.createdAt).getTime();
       const endMs = new Date(att.updatedAt).getTime();
@@ -71,7 +69,6 @@ const TeacherMarkAttendance = () => {
       }
     }
 
-    // 3. Convert numeric decimal hours (e.g., 1.5 -> "01h 30m 00s" or 0 -> "00h 00m 00s")
     if (typeof att.totalduration === "number" && !isNaN(att.totalduration)) {
       return formatMillisecondsToHMS(att.totalduration * 3600 * 1000);
     }
@@ -204,7 +201,6 @@ const TeacherMarkAttendance = () => {
           hour12: true,
         });
 
-      // Preserve exact live elapsed (with minutes & seconds) if backend returns rounded 0 hrs
       const backendFormatted = resolveFormattedDuration(att);
       const finalDuration =
         backendFormatted && backendFormatted !== "00h 00m 00s"
@@ -271,18 +267,21 @@ const TeacherMarkAttendance = () => {
                   Faculty Attendance Portal
                 </span>
 
-                <h1
+                <div
+                  role="heading"
+                  aria-level="1"
                   style={{
                     fontSize: "26px",
                     lineHeight: "1.25",
                     textAlign: "left",
                     margin: "8px 0 4px 0",
                     padding: "0",
+                    color: "#FFFFFF",
                   }}
-                  className="font-bold tracking-tight text-white"
+                  className="font-bold tracking-tight !text-white"
                 >
                   {teacherName}
-                </h1>
+                </div>
 
                 <p className="text-left text-xs font-medium text-slate-300">
                   {teacherEmail}
@@ -638,4 +637,4 @@ const TeacherMarkAttendance = () => {
   );
 };
 
-export default TeacherMarkAttendance; 
+export default TeacherMarkAttendance;
