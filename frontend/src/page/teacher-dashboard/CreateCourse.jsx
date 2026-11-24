@@ -467,4 +467,4 @@ export default function CreateCourse() {
       </div>
     </div>
   );
-}
+}  
