@@ -21,7 +21,7 @@ export default function MyCourses() {
     };
   };
 
-  // ডেটাবেসের আসল status ফিল্ড ("publish" / "published" / "draft") চেক করার হেল্পার
+  // Helper to check the actual status field ("publish" / "published" / "draft") in the database
   const checkIsPublished = (course) => {
     const rawStatus = (course.status || "").toString().toLowerCase().trim();
     if (rawStatus === "publish" || rawStatus === "published") return true;
@@ -29,7 +29,7 @@ export default function MyCourses() {
     return course.isPublished === true;
   };
 
-  // ১. টিচারের সব কোর্স ব্যাকএন্ড থেকে আনা (/api/course/getallcourse)
+  // 1. Fetch all courses created by the teacher from the backend (/api/course/getallcourse)
   const fetchMyCourses = async () => {
     try {
       setLoading(true);
@@ -56,7 +56,7 @@ export default function MyCourses() {
     fetchMyCourses();
   }, []);
 
-  // ২. কোর্স স্ট্যাটাস টগল করা (/api/course/updateCourseStutas/:id)
+  // 2. Toggle course status (/api/course/updateCourseStutas/:id)
   const handleToggleStatus = async (course) => {
     const currentlyPublished = checkIsPublished(course);
     const nextStatus = currentlyPublished ? "draft" : "publish";
@@ -86,7 +86,7 @@ export default function MyCourses() {
     }
   };
 
-  // ৩. কোর্স ডিলিট কনফার্মেশন (/api/course/delete-course/:id)
+  // 3. Course delete confirmation (/api/course/delete-course/:id)
   const confirmDeleteCourse = async (courseId, toastId) => {
     toast.dismiss(toastId);
     try {
@@ -168,11 +168,23 @@ export default function MyCourses() {
 
   return (
     <div className="sunitajana_teacher_courses min-h-screen bg-slate-50/90 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_mycourses_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-5">
         {/* Top Header Card — Compact & Clean */}
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 w-full text-left sm:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-indigo-700 ring-1 ring-inset ring-indigo-600/15">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
                 COURSE CATALOG
@@ -181,10 +193,20 @@ export default function MyCourses() {
                 {courses.length} Total Courses
               </span>
             </div>
-            <h1 className="mt-1.5 text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_mycourses_heading mt-2 font-extrabold tracking-tight text-slate-900"
+            >
               My Published & Draft Courses
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs text-slate-500">
               Manage your course thumbnails, fees, status, and video lecture modules.
             </p>
           </div>
