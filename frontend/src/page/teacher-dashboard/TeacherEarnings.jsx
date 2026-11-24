@@ -49,7 +49,11 @@ export default function TeacherEarnings() {
     0
   );
   const settledAmount = transactions
-    .filter((t) => (t.payoutStatus || t.status || "").toLowerCase() === "settled" || (t.payoutStatus || t.status || "").toLowerCase() === "paid")
+    .filter(
+      (t) =>
+        (t.payoutStatus || t.status || "").toLowerCase() === "settled" ||
+        (t.payoutStatus || t.status || "").toLowerCase() === "paid"
+    )
     .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
   const pendingPayout = totalGrossRevenue - settledAmount;
@@ -117,7 +121,7 @@ export default function TeacherEarnings() {
     return matchesSearch;
   });
 
-  // 4 Vibrant Gradient KPI Cards (AdminDashboard Exact Match)
+  // 4 Vibrant Gradient KPI Cards
   const kpiCards = [
     {
       title: "Total Gross Revenue",
@@ -171,11 +175,23 @@ export default function TeacherEarnings() {
 
   return (
     <div className="sunitajana_teacher_earnings min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_earnings_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left sm:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping"></span>
                 RAZORPAY VERIFIED
@@ -184,10 +200,20 @@ export default function TeacherEarnings() {
                 Revenue & Settlements
               </span>
             </div>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_earnings_heading mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+            >
               Earnings & Payouts
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs sm:text-sm text-slate-500">
               Monitor your course sales, Razorpay transaction IDs, and bank settlements.
             </p>
           </div>
