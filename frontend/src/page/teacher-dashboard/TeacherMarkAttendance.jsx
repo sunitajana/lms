@@ -511,5 +511,5 @@ const TeacherMarkAttendance = () => {
     </div>
   );
 };
-
+  
 export default TeacherMarkAttendance;
