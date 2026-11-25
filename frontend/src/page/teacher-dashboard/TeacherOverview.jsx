@@ -32,7 +32,7 @@ const TeacherOverview = () => {
     };
   };
 
-  // ডেটাবেসের আসল status ফিল্ড ("publish" / "published" / "draft") চেক করার হেল্পার
+  // Helper to check the actual status field ("publish" / "published" / "draft") in the database
   const checkIsPublished = (course) => {
     const rawStatus = (course.status || "").toString().toLowerCase().trim();
     if (rawStatus === "publish" || rawStatus === "published") return true;
@@ -50,7 +50,7 @@ const TeacherOverview = () => {
     return [];
   };
 
-  // ব্যাকএন্ডের আসল রাউট (/api/course/getallcourse) থেকে কোর্স আনা
+  // Fetch courses from backend endpoint (/api/course/getallcourse)
   const fetchTeacherCourses = async () => {
     try {
       setLoading(true);
@@ -65,7 +65,7 @@ const TeacherOverview = () => {
     }
   };
 
-  // সরাসরি ড্যাশবোর্ড থেকে Publish <-> Draft টগল করা (/api/course/updateCourseStutas/:id)
+  // Toggle Publish <-> Draft directly from the dashboard (/api/course/updateCourseStutas/:id)
   const handleToggleStatus = async (course) => {
     const currentlyPublished = checkIsPublished(course);
     const nextStatus = currentlyPublished ? "draft" : "publish";
@@ -234,11 +234,23 @@ const TeacherOverview = () => {
 
   return (
     <div className="sunitajana_teacher_home min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_teacher_overview_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
-        {/* Top Header Card — Compact Font & 3 Buttons Inline */}
+        {/* Top Header Card — 38px Left-Aligned Heading & 3 Buttons Inline */}
         <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-5 shadow-sm shadow-indigo-950/5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 w-full text-left lg:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-ping"></span>
                 LEARNNEXT STUDIO
@@ -247,10 +259,20 @@ const TeacherOverview = () => {
                 Instructor Control Panel
               </span>
             </div>
-            <h1 className="mt-2 truncate bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-2xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_teacher_overview_heading mt-2 truncate bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+            >
               Welcome back, {teacherName}
-            </h1>
-            <p className="mt-1 text-xs text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs text-slate-500">
               Create courses, upload video lectures, and track student enrollments & revenue.
             </p>
           </div>
@@ -548,7 +570,7 @@ const TeacherOverview = () => {
                           {enrolledCount}
                         </td>
 
-                        {/* ক্লিকেবল Status ব্যাজ */}
+                        {/* Clickable Status Badge */}
                         <td className="whitespace-nowrap px-4 py-4">
                           <button
                             onClick={() => handleToggleStatus(course)}
