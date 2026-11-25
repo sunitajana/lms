@@ -24,11 +24,11 @@ const Courses = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(6);
 
-  // তোমার ব্যাকএন্ডের কোর্স রাউট অনুযায়ী নিচের URL গুলো চেক করে নেবে
+  // Check the URLs below according to your backend course routes
   const BASE_URL = "https://lms-d6s3.onrender.com/api";
-  const GET_COURSES_URL = `${BASE_URL}/admin/getAllCourses`; // অথবা `${BASE_URL}/courses/all`
-  const UPDATE_COURSE_URL = `${BASE_URL}/admin/updateCourse`; // অথবা `${BASE_URL}/courses/update`
-  const DELETE_COURSE_URL = `${BASE_URL}/admin/deleteCourse`; // অথবা `${BASE_URL}/courses/delete`
+  const GET_COURSES_URL = `${BASE_URL}/admin/getAllCourses`; // or `${BASE_URL}/courses/all`
+  const UPDATE_COURSE_URL = `${BASE_URL}/admin/updateCourse`; // or `${BASE_URL}/courses/update`
+  const DELETE_COURSE_URL = `${BASE_URL}/admin/deleteCourse`; // or `${BASE_URL}/courses/delete`
 
   const getAuthConfig = () => {
     const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
@@ -38,7 +38,7 @@ const Courses = () => {
     };
   };
 
-  // ডেটাবেস থেকে সব কোর্স ফেচ করা
+  // Fetch all courses from the database
   const fetchCourses = async () => {
     try {
       setLoading(true);
@@ -79,7 +79,7 @@ const Courses = () => {
     setCurrentPage(1);
   }, [search, selectedCategory, itemsPerPage]);
 
-  // কোন টিচার কোর্সটি তৈরি করেছেন তার নাম বের করার হেল্পার
+  // Helper to get the name of the teacher who created the course
   const getInstructorName = (course) => {
     if (course.teacher && typeof course.teacher === "object") {
       return course.teacher.name || course.teacher.fullName || course.teacher.email || "Instructor";
@@ -100,7 +100,7 @@ const Courses = () => {
     return "";
   };
 
-  // Edit Modal ওপেন করা
+  // Open Edit Modal
   const openEditModal = (course) => {
     setEditingCourse(course);
     setEditForm({
@@ -112,7 +112,7 @@ const Courses = () => {
     });
   };
 
-  // Edit ফর্ম সাবমিট করা
+  // Submit Edit Form
   const handleUpdateCourse = async (e) => {
     e.preventDefault();
     if (!editingCourse) return;
@@ -154,7 +154,7 @@ const Courses = () => {
     }
   };
 
-  // কোর্স ডিলিট কনফার্মেশন
+  // Course delete confirmation
   const confirmAndDelete = async (id, toastId) => {
     toast.dismiss(toastId);
     try {
@@ -202,13 +202,13 @@ const Courses = () => {
     );
   };
 
-  // ডাইনামিক ক্যাটাগরি লিস্ট বের করা
+  // Extract dynamic category list
   const categories = [
     "all",
     ...new Set(courses.map((c) => c.category).filter(Boolean)),
   ];
 
-  // সার্চ ও ক্যাটাগরি ফিল্টার
+  // Search and category filter
   const filteredCourses = courses.filter((c) => {
     const query = search.toLowerCase();
     const titleMatch = (c.title || c.courseTitle || "").toLowerCase().includes(query);
@@ -222,7 +222,7 @@ const Courses = () => {
     return (titleMatch || catMatch || teacherMatch) && matchesCategory;
   });
 
-  // পেজিনেশন ক্যালকুলেশন
+  // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filteredCourses.length / itemsPerPage));
   const paginatedCourses = filteredCourses.slice(
     (currentPage - 1) * itemsPerPage,
@@ -231,11 +231,23 @@ const Courses = () => {
 
   return (
     <div className="sunita_courses_page min-h-screen bg-gradient-to-br from-purple-50/50 via-slate-50 to-indigo-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_courses_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Compact Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-purple-200/60 bg-white/90 p-5 shadow-sm shadow-purple-950/5 backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left md:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-bold text-purple-700 ring-1 ring-inset ring-purple-500/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-600"></span>
                 CURRICULUM CATALOG
@@ -244,10 +256,20 @@ const Courses = () => {
                 Course Repository
               </span>
             </div>
-            <h1 className="mt-1.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_courses_heading mt-2 font-bold tracking-tight text-slate-900"
+            >
               All Published Courses
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs text-slate-500">
               Monitor courses created by instructors, update details, fees, or remove listings.
             </p>
           </div>
