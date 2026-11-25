@@ -238,8 +238,18 @@ const TeacherAttendance = () => {
 
   return (
     <div className="sunita_teacher_attendance min-h-screen bg-gradient-to-br from-indigo-50/60 via-slate-50 to-purple-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
-      {/* Custom Stylish Table Scrollbar CSS */}
+      {/* Custom Stylish Table Scrollbar & Heading CSS */}
       <style>{`
+        .sunitajana_attendance_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
         .sunita_custom_scrollbar::-webkit-scrollbar {
           height: 7px;
           width: 7px;
@@ -264,20 +274,30 @@ const TeacherAttendance = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Compact Header with Side-by-Side Buttons */}
         <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-5 shadow-sm backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0">
+          <div className="min-w-0 w-full text-left md:flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-violet-700">
               <span className="h-1.5 w-1.5 rounded-full bg-violet-600 animate-ping"></span>
               ATTENDANCE MANAGEMENT
             </span>
-            <h1 className="mt-1.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-2xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_attendance_heading mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+            >
               Teacher Attendance Verification
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs text-slate-500">
               Monitor teacher daily Mark-In, Mark-Out, active duration, and approve or reject logs.
             </p>
           </div>
 
-          {/* 2 Buttons Pashapashi (Side by Side) */}
+          {/* 2 Buttons Side by Side */}
           <div className="flex shrink-0 flex-nowrap items-center gap-2.5">
             <button
               onClick={handleExportCSV}
@@ -696,4 +716,4 @@ const TeacherAttendance = () => {
   );
 };
 
-export default TeacherAttendance;   
+export default TeacherAttendance;
