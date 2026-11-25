@@ -742,7 +742,7 @@ const TeacherOverview = () => {
         </div>
       )}
     </div>
-  );
+  );   
 };
 
 export default TeacherOverview;
