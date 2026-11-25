@@ -35,7 +35,7 @@ const TeacherMarkAttendance = () => {
     };
   };
 
-  // রিয়েল-টাইম ঘড়ি + লাইভ শিফট টাইমার
+  // Real-time clock + live shift timer
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
@@ -52,12 +52,12 @@ const TeacherMarkAttendance = () => {
     return () => clearInterval(timer);
   }, [status, markinTimestamp, markoutTime]);
 
-  // সরাসরি ডাটাবেস থেকে এই টিচারের আজকের স্ট্যাটাস ফেচ করা
+  // Fetch today's attendance status directly from the database
   const fetchTodayStatusFromDB = async () => {
     try {
       setLoadingPage(true);
 
-      // পুরনো সব ভুল localStorage ক্যাশ ক্লিয়ার করে দেওয়া হচ্ছে
+      // Clear any stale localStorage attendance cache
       Object.keys(localStorage).forEach((key) => {
         if (key.startsWith("learnnext_att_")) {
           localStorage.removeItem(key);
@@ -68,7 +68,7 @@ const TeacherMarkAttendance = () => {
       const att = res.data?.attandance;
 
       if (!att) {
-        // এই টিচার আজ MarkIn করেনি -> সব রিসেট করে Absent দেখাবে
+        // Teacher has not marked in today -> reset all fields and show Absent
         setStatus("absent");
         setMarkinTime(null);
         setMarkinTimestamp(null);
@@ -77,7 +77,7 @@ const TeacherMarkAttendance = () => {
         return;
       }
 
-      // ডাটাবেসে আজকের রেকর্ড থাকলে সেটি সেট হবে
+      // Set today's attendance record if present in the database
       setStatus(att.status || "present");
       setMarkinTime(att.markin || null);
       if (att.createdAt) {
@@ -95,7 +95,7 @@ const TeacherMarkAttendance = () => {
       }
     } catch (error) {
       console.error("Failed to fetch today attendance:", error);
-      // এরর হলে ডিফল্ট Absent স্টেট থাকবে
+      // Fallback to default Absent state on error
       setStatus("absent");
       setMarkinTime(null);
       setMarkoutTime(null);
@@ -109,7 +109,7 @@ const TeacherMarkAttendance = () => {
     fetchTodayStatusFromDB();
   }, [currentUserId]);
 
-  // ১. Mark In হ্যান্ডলার
+  // 1. Mark In Handler
   const handleMarkIn = async () => {
     try {
       setLoadingAction(true);
@@ -147,7 +147,7 @@ const TeacherMarkAttendance = () => {
     }
   };
 
-  // ২. Mark Out হ্যান্ডলার
+  // 2. Mark Out Handler
   const handleMarkOut = async () => {
     try {
       setLoadingAction(true);
@@ -203,6 +203,17 @@ const TeacherMarkAttendance = () => {
 
   return (
     <div className="sunitajana_clean_attendance min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_mark_attendance_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-5xl space-y-6">
         {/* 1. TOP CLEAN EXECUTIVE PROFILE & CLOCK CARD */}
         <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
@@ -224,16 +235,26 @@ const TeacherMarkAttendance = () => {
                 {teacherName.slice(0, 2).toUpperCase()}
               </div>
 
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              <div className="text-left">
+                <div className="flex flex-wrap items-center justify-start gap-2.5">
+                  <div
+                    role="heading"
+                    aria-level="1"
+                    style={{
+                      fontSize: "38px",
+                      lineHeight: "1.2",
+                      textAlign: "left",
+                      marginBottom: "10px",
+                    }}
+                    className="sunitajana_mark_attendance_heading font-extrabold tracking-tight text-slate-900"
+                  >
                     {teacherName}
-                  </h1>
+                  </div>
                   <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600 ring-1 ring-inset ring-indigo-500/20">
                     Instructor
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">{teacherEmail}</p>
+                <p className="mt-1 text-left text-xs text-slate-400">{teacherEmail}</p>
                 <div className="mt-2.5 inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                   <svg className="h-3.5 w-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
