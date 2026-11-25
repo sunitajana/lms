@@ -22,8 +22,8 @@ const Student = () => {
     };
   };
 
-  // ডেটাবেস থেকে সব স্টুডেন্ট ফেচ করার ফাংশন
-  // নোট: তোমার ব্যাকএন্ড রাউট অন্য নামে হলে (যেমন /getAllStudents বা /students) নিচের URL টি বদলে নেবে
+  // Function to fetch all students from the database
+  // Note: If your backend route uses a different name (e.g., /getAllStudents or /students), update the URL below
   const fetchStudents = async () => {
     try {
       setLoading(true);
@@ -64,7 +64,7 @@ const Student = () => {
     setCurrentPage(1);
   }, [search, itemsPerPage]);
 
-  // স্টুডেন্ট ডিলিট কনফার্মেশন
+  // Student delete confirmation handler
   const confirmAndDelete = async (id, toastId) => {
     toast.dismiss(toastId);
     try {
@@ -113,7 +113,7 @@ const Student = () => {
     );
   };
 
-  // CSV এক্সপোর্ট ফাংশন
+  // CSV export function
   const handleExportCSV = () => {
     if (filteredStudents.length === 0) {
       toast.info("No student records to export.");
@@ -147,7 +147,7 @@ const Student = () => {
     toast.info("Email copied!", { autoClose: 1400 });
   };
 
-  // সার্চ ফিল্টার (নাম, ইমেইল বা ফোন নম্বর অনুযায়ী)
+  // Search filter (by name, email, or phone number)
   const filteredStudents = students.filter((s) => {
     const query = search.toLowerCase();
     const nameMatch = (s.name || s.fullName || s.username || "").toLowerCase().includes(query);
@@ -156,7 +156,7 @@ const Student = () => {
     return nameMatch || emailMatch || phoneMatch;
   });
 
-  // পেজিনেশন ক্যালকুলেশন
+  // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / itemsPerPage));
   const paginatedStudents = filteredStudents.slice(
     (currentPage - 1) * itemsPerPage,
@@ -176,11 +176,23 @@ const Student = () => {
 
   return (
     <div className="sunita_students_page min-h-screen bg-gradient-to-br from-sky-50/50 via-slate-50 to-indigo-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_students_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          margin-bottom: 10px !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Compact Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-sky-200/60 bg-white/90 p-5 shadow-sm shadow-sky-950/5 backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left md:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-700 ring-1 ring-inset ring-sky-500/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
                 LEARNERS DIRECTORY
@@ -189,10 +201,20 @@ const Student = () => {
                 Student Management
               </span>
             </div>
-            <h1 className="mt-1.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            <div
+              role="heading"
+              aria-level="1"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_students_heading mt-2 font-bold tracking-tight text-slate-900"
+            >
               All Registered Students
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            </div>
+            <p className="mt-2.5 text-left text-xs text-slate-500">
               View, search, and manage all enrolled student records from the database.
             </p>
           </div>
