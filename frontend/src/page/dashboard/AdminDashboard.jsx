@@ -43,7 +43,7 @@ const AdminDashboard = () => {
     }; 
   };
 
-  // ইউজারের সাইন-আপের ছবি বের করার হেল্পার
+  // Helper to extract user signup profile image
   const getUserImage = (user) => {
     if (!user) return null;
     const img =
@@ -64,7 +64,7 @@ const AdminDashboard = () => {
     return null;
   };
 
-  // ISO Timestamp বা IST Time String ফরম্যাট করার হেল্পার
+  // Helper to format ISO Timestamp or IST Time String
   const formatAttendanceTime = (timeVal) => {
     if (!timeVal) return "Not Marked";
     const parsed = new Date(timeVal);
@@ -80,7 +80,7 @@ const AdminDashboard = () => {
     return timeVal;
   };
 
-  // রেসপন্স থেকে অ্যারে বের করার কমন হেল্পার
+  // Common helper to extract array from API response
   const extractArrayFromResponse = (data) => {
     if (Array.isArray(data)) return data;
     if (data && typeof data === "object") {
@@ -90,7 +90,7 @@ const AdminDashboard = () => {
     return [];
   };
 
-  // ১. ডেটাবেস থেকে টিচারদের ডেটা ফেচ করা
+  // 1. Fetch teachers data from database
   const fetchTeachers = async () => {
     try {
       setLoadingTeachers(true);
@@ -109,7 +109,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // ২. ডেটাবেস থেকে টিচারদের MarkIn/MarkOut অ্যাটেনডেন্স ফেচ করা
+  // 2. Fetch teachers MarkIn/MarkOut attendance from database
   const fetchTeacherAttendances = async () => {
     try {
       setLoadingAttendance(true);
@@ -126,7 +126,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // ৩. ডেটাবেস থেকে স্টুডেন্টদের ডেটা ফেচ করা
+  // 3. Fetch students data from database
   const fetchStudents = async () => {
     try {
       setLoadingStudents(true);
@@ -144,7 +144,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // একসাথে সব ডেটা লোড ও রিফ্রেশ করা
+  // Load and refresh all data together
   const syncAllData = () => {
     fetchTeachers();
     fetchTeacherAttendances();
@@ -168,7 +168,7 @@ const AdminDashboard = () => {
     setStudentPage(1);
   }, [studentSearch, studentPerPage]);
 
-  // টিচার অ্যাপ্রুভ করা
+  // Approve teacher
   const handleApprove = async (teacherId) => {
     try {
       await axios.put(`${BASE_URL}/approve-teacher/${teacherId}`, {}, getAuthConfig());
@@ -186,7 +186,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // টিচার রিজেক্ট করা
+  // Reject teacher
   const handleReject = async (teacherId) => {
     try {
       await axios.put(`${BASE_URL}/reject-teacher/${teacherId}`, {}, getAuthConfig());
@@ -204,7 +204,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // টিচার অ্যাটেনডেন্স অ্যাপ্রুভ করা
+  // Approve teacher attendance
   const handleApproveAttendance = async (attendanceId) => {
     try {
       await axios.put(`${BASE_URL}/approve-attendance/${attendanceId}`, {}, getAuthConfig());
@@ -219,7 +219,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // টিচার অ্যাটেনডেন্স রিজেক্ট করা
+  // Reject teacher attendance
   const handleRejectAttendance = async (attendanceId) => {
     try {
       await axios.put(`${BASE_URL}/reject-attendance/${attendanceId}`, {}, getAuthConfig());
@@ -234,7 +234,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // বাল্ক অ্যাপ্রুভ (Teachers)
+  // Bulk approve (Teachers)
   const handleBulkApprove = async () => {
     try {
       await Promise.all(
@@ -256,7 +256,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // ইউজার (Teacher বা Student) ডিলিট কনফার্মেশন
+  // Delete confirmation for user (Teacher or Student)
   const confirmAndDelete = async (id, userType, toastId) => {
     toast.dismiss(toastId);
     try {
@@ -309,7 +309,7 @@ const AdminDashboard = () => {
     );
   };
 
-  // CSV এক্সপোর্ট (Teachers + Students)
+  // CSV Export (Teachers + Students)
   const handleExportCSV = () => {
     if (teachers.length === 0 && students.length === 0) {
       toast.info("No records to export.");
@@ -346,7 +346,7 @@ const AdminDashboard = () => {
     toast.info("Email copied!", { autoClose: 1400 });
   };
 
-  // স্ট্যাটাস ক্যালকুলেশন (Teachers)
+  // Status calculation (Teachers)
   const getNormalizedStatus = (t) =>
     (t.status || (t.isApproved ? "Approved" : "Pending")).toLowerCase();
 
@@ -361,7 +361,7 @@ const AdminDashboard = () => {
   const pendingPercent = totalTeachers > 0 ? Math.round((pendingCount / totalTeachers) * 100) : 0;
   const rejectedPercent = totalTeachers > 0 ? Math.round((rejectedCount / totalTeachers) * 100) : 0;
 
-  // সার্চ ও ফিল্টার (Teachers)
+  // Search and filter (Teachers)
   const filteredTeachers = teachers.filter((teacher) => {
     const name = (teacher.name || teacher.fullName || teacher.username || "").toLowerCase();
     const email = (teacher.email || "").toLowerCase();
@@ -380,7 +380,7 @@ const AdminDashboard = () => {
     teacherPage * teacherPerPage
   );
 
-  // অ্যাটেনডেন্স স্ট্যাটাস ও ফিল্টার
+  // Attendance status and filter
   const getAttendanceStatus = (att) => (att.approvalStatus || "Pending").toLowerCase();
   const pendingAttCount = attendances.filter((a) => getAttendanceStatus(a) === "pending").length;
   const approvedAttCount = attendances.filter((a) => getAttendanceStatus(a) === "approved").length;
@@ -411,7 +411,7 @@ const AdminDashboard = () => {
     attendancePage * attendancePerPage
   );
 
-  // সার্চ (Students)
+  // Search (Students)
   const filteredStudents = students.filter((student) => {
     const name = (student.name || student.fullName || student.username || "").toLowerCase();
     const email = (student.email || "").toLowerCase();
@@ -521,7 +521,10 @@ const AdminDashboard = () => {
                 Admin Control Panel
               </span>
             </div>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-[38px] font-extrabold tracking-tight text-transparent">
+            <h1
+              style={{ fontSize: "38px", lineHeight: "1.2" }}
+              className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+            >
               Admin Hub & Analytics
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
