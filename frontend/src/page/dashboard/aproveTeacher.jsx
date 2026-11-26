@@ -149,6 +149,7 @@ const AproveTeacher = () => {
             <div
               role="heading"
               aria-level="1"
+              style={{ fontSize: "38px", lineHeight: "1.2", textAlign: "left" }}
               className="sunitajana_approved_heading mt-1.5 font-bold tracking-tight text-slate-900"
             >
               Approved Teachers
