@@ -521,7 +521,7 @@ const AdminDashboard = () => {
                 Admin Control Panel
               </span>
             </div>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-[38px] font-extrabold tracking-tight text-transparent">
               Admin Hub & Analytics
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
