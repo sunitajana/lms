@@ -4,12 +4,13 @@ import { toast } from "react-toastify";
 
 const TeacherMarkAttendance = () => {
   const [liveTime, setLiveTime] = useState(new Date());
-  const [status, setStatus] = useState("absent"); // Default 'absent' যতক্ষণ না MarkIn করছে
+  const [status, setStatus] = useState("absent"); // Default 'absent'
   const [markinTime, setMarkinTime] = useState(null);
   const [markinTimestamp, setMarkinTimestamp] = useState(null);
   const [markoutTime, setMarkoutTime] = useState(null);
   const [totalDuration, setTotalDuration] = useState(null);
   const [liveElapsed, setLiveElapsed] = useState("00h 00m 00s");
+  const [loadingPage, setLoadingPage] = useState(true);
   const [loadingAction, setLoadingAction] = useState(false);
 
   const BASE_URL = "https://lms-d6s3.onrender.com/api/teacher";
@@ -24,9 +25,7 @@ const TeacherMarkAttendance = () => {
 
   const teacherName = storedUser?.name || storedUser?.username || "Instructor";
   const teacherEmail = storedUser?.email || "instructor@learnnext.com";
-  const teacherId = storedUser?._id || "guest";
-  const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const storageKey = `learnnext_att_${teacherId}_${todayKey}`;
+  const currentUserId = storedUser?._id || storedUser?.id || "";
 
   const getAuthConfig = () => {
     const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
@@ -53,26 +52,62 @@ const TeacherMarkAttendance = () => {
     return () => clearInterval(timer);
   }, [status, markinTimestamp, markoutTime]);
 
-  // পেজ রিফ্রেশ করলেও আজকের ডেটা ধরে রাখা
-  useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.status) setStatus(parsed.status);
-        if (parsed.markinTime) setMarkinTime(parsed.markinTime);
-        if (parsed.markinTimestamp) setMarkinTimestamp(parsed.markinTimestamp);
-        if (parsed.markoutTime) setMarkoutTime(parsed.markoutTime);
-        if (parsed.totalDuration !== undefined) setTotalDuration(parsed.totalDuration);
-      } catch {
-        // ignore parse error
-      }
-    }
-  }, [storageKey]);
+  // সরাসরি ডাটাবেস থেকে এই টিচারের আজকের স্ট্যাটাস ফেচ করা
+  const fetchTodayStatusFromDB = async () => {
+    try {
+      setLoadingPage(true);
 
-  const saveTodayState = (data) => {
-    localStorage.setItem(storageKey, JSON.stringify(data));
+      // পুরনো সব ভুল localStorage ক্যাশ ক্লিয়ার করে দেওয়া হচ্ছে
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("learnnext_att_")) {
+          localStorage.removeItem(key);
+        }
+      });
+
+      const res = await axios.get(`${BASE_URL}/today-attendance`, getAuthConfig());
+      const att = res.data?.attandance;
+
+      if (!att) {
+        // এই টিচার আজ MarkIn করেনি -> সব রিসেট করে Absent দেখাবে
+        setStatus("absent");
+        setMarkinTime(null);
+        setMarkinTimestamp(null);
+        setMarkoutTime(null);
+        setTotalDuration(null);
+        return;
+      }
+
+      // ডাটাবেসে আজকের রেকর্ড থাকলে সেটি সেট হবে
+      setStatus(att.status || "present");
+      setMarkinTime(att.markin || null);
+      if (att.createdAt) {
+        setMarkinTimestamp(new Date(att.createdAt).getTime());
+      }
+      setMarkoutTime(att.markout || null);
+      if (att.totalduration !== null && att.totalduration !== undefined) {
+        setTotalDuration(
+          typeof att.totalduration === "number"
+            ? `${att.totalduration} hrs`
+            : att.totalduration
+        );
+      } else {
+        setTotalDuration(null);
+      }
+    } catch (error) {
+      console.error("Failed to fetch today attendance:", error);
+      // এরর হলে ডিফল্ট Absent স্টেট থাকবে
+      setStatus("absent");
+      setMarkinTime(null);
+      setMarkoutTime(null);
+      setTotalDuration(null);
+    } finally {
+      setLoadingPage(false);
+    }
   };
+
+  useEffect(() => {
+    fetchTodayStatusFromDB();
+  }, [currentUserId]);
 
   // ১. Mark In হ্যান্ডলার
   const handleMarkIn = async () => {
@@ -81,7 +116,7 @@ const TeacherMarkAttendance = () => {
       const res = await axios.post(`${BASE_URL}/markin`, {}, getAuthConfig());
       const att = res.data?.attandance || res.data?.existingAttandance || {};
 
-      const nowTs = Date.now();
+      const nowTs = att.createdAt ? new Date(att.createdAt).getTime() : Date.now();
       const inTime =
         att.markin ||
         liveTime.toLocaleTimeString("en-IN", {
@@ -96,14 +131,6 @@ const TeacherMarkAttendance = () => {
       setMarkinTime(inTime);
       setMarkinTimestamp(nowTs);
 
-      const newState = {
-        status: "present",
-        markinTime: inTime,
-        markinTimestamp: nowTs,
-        markoutTime: att.markout || null,
-        totalDuration: att.totalduration ?? null,
-      };
-
       if (att.markout) {
         setMarkoutTime(att.markout);
         setTotalDuration(
@@ -112,7 +139,6 @@ const TeacherMarkAttendance = () => {
         );
       }
 
-      saveTodayState(newState);
       toast.success(res.data?.message || "Marked In successfully! Status: Present");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to Mark In");
@@ -148,14 +174,6 @@ const TeacherMarkAttendance = () => {
       setMarkoutTime(outTime);
       setTotalDuration(durationText);
 
-      saveTodayState({
-        status: "present",
-        markinTime,
-        markinTimestamp,
-        markoutTime: outTime,
-        totalDuration: durationText,
-      });
-
       toast.success(res.data?.message || "Marked Out successfully!");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to Mark Out");
@@ -186,11 +204,8 @@ const TeacherMarkAttendance = () => {
   return (
     <div className="sunitajana_clean_attendance min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 text-slate-900">
       <div className="mx-auto max-w-5xl space-y-6">
-        {/* =========================================================
-            1. TOP CLEAN EXECUTIVE PROFILE & CLOCK CARD
-           ========================================================= */}
+        {/* 1. TOP CLEAN EXECUTIVE PROFILE & CLOCK CARD */}
         <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
-          {/* Top Subtle Accent Line */}
           <div
             style={{
               background: "linear-gradient(90deg, #4F46E5 0%, #7C3AED 50%, #0EA5E9 100%)",
@@ -199,7 +214,6 @@ const TeacherMarkAttendance = () => {
           />
 
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            {/* Left: Instructor Identity & Date */}
             <div className="flex items-start gap-4">
               <div
                 style={{
@@ -229,7 +243,6 @@ const TeacherMarkAttendance = () => {
               </div>
             </div>
 
-            {/* Right: Live IST Clock & Status Badge */}
             <div className="flex flex-col items-start rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-4 md:items-end">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-indigo-500 animate-ping"></span>
@@ -244,30 +257,33 @@ const TeacherMarkAttendance = () => {
 
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-500">Status:</span>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
-                    isPresent
-                      ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-inset ring-emerald-500/30"
-                      : "bg-rose-500/15 text-rose-700 ring-1 ring-inset ring-rose-500/30"
-                  }`}
-                >
+                {loadingPage ? (
+                  <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-slate-600">
+                    Checking...
+                  </span>
+                ) : (
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      isPresent ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
+                      isPresent
+                        ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-inset ring-emerald-500/30"
+                        : "bg-rose-500/15 text-rose-700 ring-1 ring-inset ring-rose-500/30"
                     }`}
-                  ></span>
-                  {isPresent ? "Present" : "Absent"}
-                </span>
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        isPresent ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                      }`}
+                    ></span>
+                    {isPresent ? "Present" : "Absent"}
+                  </span>
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* =========================================================
-            2. CLEAN METRIC CARDS (3 COLUMNS)
-           ========================================================= */}
+        {/* 2. CLEAN METRIC CARDS */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {/* Card 1: Mark In */}
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-emerald-300 hover:shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -287,7 +303,6 @@ const TeacherMarkAttendance = () => {
             </p>
           </div>
 
-          {/* Card 2: Mark Out */}
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-rose-300 hover:shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -307,7 +322,6 @@ const TeacherMarkAttendance = () => {
             </p>
           </div>
 
-          {/* Card 3: Active Duration */}
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-indigo-300 hover:shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -332,9 +346,7 @@ const TeacherMarkAttendance = () => {
           </div>
         </div>
 
-        {/* =========================================================
-            3. MODERN SHIFT ACTION PANEL (MARK IN & MARK OUT)
-           ========================================================= */}
+        {/* 3. MODERN SHIFT ACTION PANEL */}
         <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
           <div className="flex flex-col justify-between gap-2 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
             <div>
@@ -396,7 +408,7 @@ const TeacherMarkAttendance = () => {
               <button
                 type="button"
                 onClick={handleMarkIn}
-                disabled={loadingAction || isPresent}
+                disabled={loadingPage || loadingAction || isPresent}
                 className={`mt-6 w-full rounded-xl py-3 px-4 text-xs font-extrabold uppercase tracking-wider transition-all ${
                   isPresent
                     ? "cursor-default bg-emerald-600/15 text-emerald-800"
@@ -456,7 +468,7 @@ const TeacherMarkAttendance = () => {
               <button
                 type="button"
                 onClick={handleMarkOut}
-                disabled={loadingAction || !isPresent || Boolean(markoutTime)}
+                disabled={loadingPage || loadingAction || !isPresent || Boolean(markoutTime)}
                 className={`mt-6 w-full rounded-xl py-3 px-4 text-xs font-extrabold uppercase tracking-wider transition-all ${
                   markoutTime
                     ? "cursor-default bg-indigo-600/15 text-indigo-800"

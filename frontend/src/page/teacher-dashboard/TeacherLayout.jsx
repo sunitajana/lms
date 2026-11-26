@@ -58,10 +58,9 @@ const TeacherLayout = () => {
     courseSubMenus.some((item) => item.path === location.pathname) ||
     location.pathname.includes("/content");
 
+  // ✅ UPDATED: লগআউট করলে সব পুরনো ক্যাশ ও টোকেন ক্লিয়ার হবে
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
+    localStorage.clear();
     navigate("/");
   };
 
@@ -150,7 +149,7 @@ const TeacherLayout = () => {
               {isOverviewActive && <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>}
             </Link>
 
-            {/* 2. Attendance Menu (নতুন যুক্ত করা হলো) */}
+            {/* 2. Attendance Menu */}
             <Link
               to="/teacher-dashboard/attendance"
               onClick={() => setSidebarOpen(false)}
