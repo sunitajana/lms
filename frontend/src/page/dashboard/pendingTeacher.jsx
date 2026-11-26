@@ -157,10 +157,21 @@ const PendingTeacher = () => {
 
   return (
     <div className="sunita_pending_teachers min-h-screen bg-gradient-to-br from-amber-50/40 via-slate-50 to-indigo-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_pending_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-amber-200/60 bg-white/90 p-5 shadow-sm shadow-amber-950/5 backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <div className="w-full text-left md:w-auto">
+          <div className="w-full text-left md:flex-1">
             <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 ring-1 ring-inset ring-amber-500/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-ping"></span>
@@ -170,19 +181,13 @@ const PendingTeacher = () => {
                 Instructor Onboarding
               </span>
             </div>
-            <h1
-              style={{
-                fontSize: "38px",
-                lineHeight: "1.2",
-                textAlign: "left",
-                marginLeft: "0",
-                paddingLeft: "0",
-                display: "block",
-              }}
-              className="mt-1.5 text-left font-bold tracking-tight text-slate-900"
+            <div
+              role="heading"
+              aria-level="1"
+              className="sunitajana_pending_heading mt-1.5 font-bold tracking-tight text-slate-900"
             >
               Pending Teacher Applications
-            </h1>
+            </div>
             <p className="mt-0.5 text-left text-xs text-slate-500">
               Review qualifications, verify subjects, and approve or reject new instructor requests.
             </p>
