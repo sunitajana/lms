@@ -20,11 +20,11 @@ const PendingTeacher = () => {
     };
   };
 
-  // টিচারের সাইন-আপের ইমেজ বের করার স্মার্ট হেল্পার
+  // Smart helper to extract teacher signup profile image
   const getTeacherImage = (teacher) => {
     if (!teacher || typeof teacher !== "object") return null;
 
-    // ১. সরাসরি পরিচিত ফিল্ডগুলো চেক করা
+    // 1. Check standard direct image fields first
     const directImg =
       teacher.profilePic ||
       teacher.profileImage ||
@@ -45,7 +45,7 @@ const PendingTeacher = () => {
       }
     }
 
-    // ২. অবজেক্টের অন্য কোনো কী-তে image/photo/avatar/pic থাকলে বা ভ্যালুতে http/ik.imagekit/data:image থাকলে খুঁজে বের করা
+    // 2. Search other object keys for image/photo/avatar/pic or http/data:image values
     for (const key of Object.keys(teacher)) {
       const val = teacher[key];
       if (!val) continue;
@@ -71,7 +71,7 @@ const PendingTeacher = () => {
     return null;
   };
 
-  // ডেটাবেস থেকে সব পেন্ডিং টিচার ফেচ করার ফাংশন
+  // Fetch all pending teachers from database
   const fetchPendingTeachers = async () => {
     try {
       setLoading(true);
@@ -106,7 +106,7 @@ const PendingTeacher = () => {
     fetchPendingTeachers();
   }, []);
 
-  // টিচার Approve বা Reject করার ফাংশন
+  // Approve or Reject teacher application
   const handleAction = async (teacherId, action) => {
     const endpoint =
       action === "Approved"
@@ -135,7 +135,7 @@ const PendingTeacher = () => {
     }
   };
 
-  // সার্চ ফিল্টার লজিক
+  // Search filter logic
   const filteredTeachers = teachers.filter((teacher) => {
     const name = (teacher.name || teacher.fullName || "").toLowerCase();
     const email = (teacher.email || "").toLowerCase();
@@ -160,8 +160,8 @@ const PendingTeacher = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-amber-200/60 bg-white/90 p-5 shadow-sm shadow-amber-950/5 backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left md:w-auto">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 ring-1 ring-inset ring-amber-500/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-ping"></span>
                 VERIFICATION QUEUE
@@ -170,10 +170,20 @@ const PendingTeacher = () => {
                 Instructor Onboarding
               </span>
             </div>
-            <h1 className="mt-1.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            <h1
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginLeft: "0",
+                paddingLeft: "0",
+                display: "block",
+              }}
+              className="mt-1.5 text-left font-bold tracking-tight text-slate-900"
+            >
               Pending Teacher Applications
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-left text-xs text-slate-500">
               Review qualifications, verify subjects, and approve or reject new instructor requests.
             </p>
           </div>
