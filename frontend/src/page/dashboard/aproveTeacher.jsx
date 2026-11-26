@@ -129,6 +129,7 @@ const AproveTeacher = () => {
           text-align: left !important;
           margin-left: 0 !important;
           padding-left: 0 !important;
+          margin-bottom: 10px !important;
           display: block !important;
           width: 100% !important;
         }
@@ -149,12 +150,17 @@ const AproveTeacher = () => {
             <div
               role="heading"
               aria-level="1"
-              style={{ fontSize: "38px", lineHeight: "1.2", textAlign: "left" }}
-              className="sunitajana_approved_heading mt-1.5 font-bold tracking-tight text-slate-900"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginBottom: "10px",
+              }}
+              className="sunitajana_approved_heading mt-2 font-bold tracking-tight text-slate-900"
             >
               Approved Teachers
             </div>
-            <p className="mt-0.5 text-left text-xs text-slate-500">
+            <p className="mt-2.5 text-left text-xs text-slate-500">
               Verified educators actively teaching and managing courses on the platform.
             </p>
           </div>
