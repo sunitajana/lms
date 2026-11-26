@@ -32,7 +32,7 @@ const AproveTeacher = () => {
         response.data.teachers ||
         (Array.isArray(response.data) ? response.data : []);
 
-      // শুধুমাত্র approved টিচারদের ফিল্টার করা হচ্ছে
+      // Filter only approved teachers
       const onlyApproved = allTeachers.filter(
         (t) => t.status?.toLowerCase() === "approved" || t.isApproved === true
       );
@@ -57,7 +57,7 @@ const AproveTeacher = () => {
     setCurrentPage(1);
   }, [search, itemsPerPage]);
 
-  // CSV এক্সপোর্ট ফাংশন
+  // CSV export function
   const handleExportCSV = () => {
     if (filtered.length === 0) {
       toast.info("No approved teachers to export.");
@@ -93,7 +93,7 @@ const AproveTeacher = () => {
     toast.info("Email copied!", { autoClose: 1400 });
   };
 
-  // সার্চ ফিল্টার (নাম, ইমেইল বা সাবজেক্ট অনুযায়ী)
+  // Search filter (by name, email, or subject)
   const filtered = approvedTeachers.filter((t) => {
     const query = search.toLowerCase();
     const nameMatch = (t.name || t.fullName || "").toLowerCase().includes(query);
@@ -102,7 +102,7 @@ const AproveTeacher = () => {
     return nameMatch || subjectMatch || emailMatch;
   });
 
-  // পেজিনেশন ক্যালকুলেশন
+  // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
   const paginatedTeachers = filtered.slice(
     (currentPage - 1) * itemsPerPage,
@@ -122,11 +122,22 @@ const AproveTeacher = () => {
 
   return (
     <div className="sunita_approved_teachers min-h-screen bg-gradient-to-br from-emerald-50/40 via-slate-50 to-indigo-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <style>{`
+        .sunitajana_approved_heading {
+          font-size: 38px !important;
+          line-height: 1.2 !important;
+          text-align: left !important;
+          margin-left: 0 !important;
+          padding-left: 0 !important;
+          display: block !important;
+          width: 100% !important;
+        }
+      `}</style>
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Compact Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200/60 bg-white/90 p-5 shadow-sm shadow-emerald-950/5 backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left md:flex-1">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-500/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                 VERIFIED FACULTY
@@ -135,10 +146,14 @@ const AproveTeacher = () => {
                 Active Instructors
               </span>
             </div>
-            <h1 className="mt-1.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            <div
+              role="heading"
+              aria-level="1"
+              className="sunitajana_approved_heading mt-1.5 font-bold tracking-tight text-slate-900"
+            >
               Approved Teachers
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            </div>
+            <p className="mt-0.5 text-left text-xs text-slate-500">
               Verified educators actively teaching and managing courses on the platform.
             </p>
           </div>
