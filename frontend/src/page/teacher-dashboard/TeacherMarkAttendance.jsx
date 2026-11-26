@@ -9,8 +9,7 @@ const TeacherMarkAttendance = () => {
   const [markinTimestamp, setMarkinTimestamp] = useState(null);
   const [markoutTime, setMarkoutTime] = useState(null);
   const [totalDuration, setTotalDuration] = useState(null);
-  const [liveElapsed, setLiveElapsed] = useState("00:00:00");
-  const [progressPercent, setProgressPercent] = useState(0);
+  const [liveElapsed, setLiveElapsed] = useState("00h 00m 00s");
   const [loadingAction, setLoadingAction] = useState(false);
 
   const BASE_URL = "https://lms-d6s3.onrender.com/api/teacher";
@@ -24,6 +23,7 @@ const TeacherMarkAttendance = () => {
   })();
 
   const teacherName = storedUser?.name || storedUser?.username || "Instructor";
+  const teacherEmail = storedUser?.email || "instructor@learnnext.com";
   const teacherId = storedUser?._id || "guest";
   const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const storageKey = `learnnext_att_${teacherId}_${todayKey}`;
@@ -36,7 +36,7 @@ const TeacherMarkAttendance = () => {
     };
   };
 
-  // রিয়েল-টাইম ঘড়ি + সার্কুলার রিং প্রগ্রেস আপডেট (8-hour target shift visual)
+  // রিয়েল-টাইম ঘড়ি + লাইভ শিফট টাইমার
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
@@ -47,15 +47,7 @@ const TeacherMarkAttendance = () => {
         const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, "0");
         const mins = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
         const secs = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
-        setLiveElapsed(`${hrs}:${mins}:${secs}`);
-
-        // Visual ring progress (max 8 hours = 28800000 ms, min 12% so ring stays visible)
-        const pct = Math.min(100, Math.max(12, Math.round((diff / 28800000) * 100)));
-        setProgressPercent(pct);
-      } else if (markoutTime) {
-        setProgressPercent(100);
-      } else {
-        setProgressPercent(0);
+        setLiveElapsed(`${hrs}h ${mins}m ${secs}s`);
       }
     }, 1000);
     return () => clearInterval(timer);
@@ -103,7 +95,6 @@ const TeacherMarkAttendance = () => {
       setStatus("present");
       setMarkinTime(inTime);
       setMarkinTimestamp(nowTs);
-      setProgressPercent(15);
 
       const newState = {
         status: "present",
@@ -115,7 +106,6 @@ const TeacherMarkAttendance = () => {
 
       if (att.markout) {
         setMarkoutTime(att.markout);
-        setProgressPercent(100);
         setTotalDuration(
           att.activeTime ||
             (att.totalduration !== undefined ? `${att.totalduration} hrs` : "Recorded")
@@ -157,7 +147,6 @@ const TeacherMarkAttendance = () => {
       setStatus("present");
       setMarkoutTime(outTime);
       setTotalDuration(durationText);
-      setProgressPercent(100);
 
       saveTodayState({
         status: "present",
@@ -187,343 +176,301 @@ const TeacherMarkAttendance = () => {
     timeZone: "Asia/Kolkata",
     weekday: "long",
     day: "2-digit",
-    month: "short",
+    month: "long",
     year: "numeric",
   });
 
   const isPresent = status === "present";
   const isShiftCompleted = isPresent && Boolean(markoutTime);
 
-  // SVG Ring Calculations
-  const radius = 78;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
-
   return (
-    <div
-      style={{
-        background: "radial-gradient(circle at top right, #1E1B4B 0%, #090D16 48%, #050811 100%)",
-      }}
-      className="sunitajana_unique_attendance min-h-screen p-4 sm:p-6 lg:p-8 text-white"
-    >
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="sunitajana_clean_attendance min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 text-slate-900">
+      <div className="mx-auto max-w-5xl space-y-6">
         {/* =========================================================
-            1. TOP FLOATING GLASS HEADER BAR
+            1. TOP CLEAN EXECUTIVE PROFILE & CLOCK CARD
            ========================================================= */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5">
-            <div
-              style={{
-                background: "linear-gradient(135deg, #6366F1 0%, #06B6D4 100%)",
-              }}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-extrabold text-white shadow-lg shadow-indigo-500/25"
-            >
-              {teacherName.slice(0, 2).toUpperCase()}
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
+          {/* Top Subtle Accent Line */}
+          <div
+            style={{
+              background: "linear-gradient(90deg, #4F46E5 0%, #7C3AED 50%, #0EA5E9 100%)",
+            }}
+            className="absolute inset-x-0 top-0 h-1.5"
+          />
+
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            {/* Left: Instructor Identity & Date */}
+            <div className="flex items-start gap-4">
+              <div
+                style={{
+                  background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)",
+                }}
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white shadow-md shadow-indigo-500/20"
+              >
+                {teacherName.slice(0, 2).toUpperCase()}
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                    {teacherName}
+                  </h1>
+                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600 ring-1 ring-inset ring-indigo-500/20">
+                    Instructor
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">{teacherEmail}</p>
+                <div className="mt-2.5 inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                  <svg className="h-3.5 w-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  {formattedDate}
+                </div>
+              </div>
             </div>
-            <div>
+
+            {/* Right: Live IST Clock & Status Badge */}
+            <div className="flex flex-col items-start rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-4 md:items-end">
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  Welcome back, {teacherName}
-                </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                  IST Live
+                <span className="h-2 w-2 rounded-full bg-indigo-500 animate-ping"></span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  IST Live Clock
                 </span>
               </div>
-              <p className="text-xs text-slate-400">{formattedDate}</p>
-            </div>
-          </div>
 
-          {/* Right Live Clock & Status Pill */}
-          <div className="flex items-center justify-between gap-4 sm:justify-end">
-            <div className="text-left sm:text-right">
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Current Time
-              </span>
-              <span className="font-mono text-lg sm:text-xl font-extrabold text-cyan-300">
+              <p className="mt-1 font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                 {formattedClock}
-              </span>
-            </div>
+              </p>
 
-            <div className="h-8 w-[1px] bg-white/10"></div>
-
-            <div
-              style={
-                isPresent
-                  ? { background: "linear-gradient(135deg, #10B981 0%, #059669 100%)" }
-                  : { background: "linear-gradient(135deg, #F43F5E 0%, #E11D48 100%)" }
-              }
-              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg"
-            >
-              <span className="h-2 w-2 rounded-full bg-white animate-ping"></span>
-              {isPresent ? "Present" : "Absent"}
+              <div className="mt-2.5 flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-500">Status:</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
+                    isPresent
+                      ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-inset ring-emerald-500/30"
+                      : "bg-rose-500/15 text-rose-700 ring-1 ring-inset ring-rose-500/30"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isPresent ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                    }`}
+                  ></span>
+                  {isPresent ? "Present" : "Absent"}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* =========================================================
-            2. ASYMMETRIC BENTO GRID (LEFT RING + RIGHT ACTION STUDIO)
+            2. CLEAN METRIC CARDS (3 COLUMNS)
            ========================================================= */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* LEFT BENTO CARD (5 cols): CIRCULAR SHIFT TIMER RING */}
-          <div className="relative flex flex-col items-center justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-7 text-center shadow-2xl backdrop-blur-xl lg:col-span-5">
-            {/* Subtle Glow */}
-            <div className="pointer-events-none absolute -top-20 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl"></div>
-
-            <div className="w-full flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-300">
-                Shift Telemetry
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {/* Card 1: Mark In */}
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-emerald-300 hover:shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Check-In Time
               </span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                  isShiftCompleted
-                    ? "bg-indigo-500/20 text-indigo-200 border border-indigo-400/30"
-                    : isPresent
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
-                    : "bg-rose-500/20 text-rose-300 border border-rose-400/30"
-                }`}
-              >
-                {isShiftCompleted ? "Completed" : isPresent ? "In Progress" : "Not Started"}
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14" />
+                </svg>
               </span>
             </div>
-
-            {/* Circular Radial Progress Ring */}
-            <div className="relative my-6 flex items-center justify-center">
-              <svg className="h-48 w-48 -rotate-90 transform" viewBox="0 0 180 180">
-                <defs>
-                  <linearGradient id="sunitajanaRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor={isPresent ? "#10B981" : "#F43F5E"} />
-                    <stop offset="50%" stopColor="#06B6D4" />
-                    <stop offset="100%" stopColor="#8B5CF6" />
-                  </linearGradient>
-                </defs>
-                {/* Background Track */}
-                <circle
-                  cx="90"
-                  cy="90"
-                  r={radius}
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="12"
-                  fill="transparent"
-                />
-                {/* Animated Progress Arc */}
-                <circle
-                  cx="90"
-                  cy="90"
-                  r={radius}
-                  stroke="url(#sunitajanaRingGrad)"
-                  strokeWidth="12"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  strokeLinecap="round"
-                  fill="transparent"
-                  className="transition-all duration-700 ease-out"
-                />
-              </svg>
-
-              {/* Center Readout Inside Ring */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                  {totalDuration ? "Total Logged" : "Active Timer"}
-                </span>
-                <span className="mt-1 font-mono text-2xl font-extrabold tracking-tight text-white">
-                  {totalDuration || (isPresent ? liveElapsed : "00:00:00")}
-                </span>
-                <span
-                  className={`mt-1 text-[11px] font-bold ${
-                    isPresent ? "text-emerald-400" : "text-rose-400"
-                  }`}
-                >
-                  {isPresent ? "● Status: Present" : "● Status: Absent"}
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom Mini Stats Inside Left Card */}
-            <div className="grid w-full grid-cols-2 gap-3 border-t border-white/10 pt-4 text-left">
-              <div className="rounded-xl bg-white/[0.04] p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                  Mark In
-                </span>
-                <span className="mt-0.5 block font-mono text-xs font-extrabold text-white">
-                  {markinTime || "-- : -- : --"}
-                </span>
-              </div>
-              <div className="rounded-xl bg-white/[0.04] p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                  Mark Out
-                </span>
-                <span className="mt-0.5 block font-mono text-xs font-extrabold text-white">
-                  {markoutTime || "-- : -- : --"}
-                </span>
-              </div>
-            </div>
+            <p className="mt-3 font-mono text-2xl font-extrabold text-slate-900">
+              {markinTime || "-- : -- : --"}
+            </p>
+            <p className="mt-1 text-xs font-medium text-emerald-600">
+              {markinTime ? "✓ Morning check-in recorded" : "Not marked in yet"}
+            </p>
           </div>
 
-          {/* RIGHT BENTO CARD (7 cols): ACTION CONSOLE & SHIFT TIMELINE */}
-          <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.04] p-6 sm:p-8 shadow-2xl backdrop-blur-xl lg:col-span-7">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-indigo-200">
-                Attendance Control Deck
+          {/* Card 2: Mark Out */}
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-rose-300 hover:shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Check-Out Time
               </span>
-              <h2 className="mt-3 text-xl sm:text-2xl font-extrabold text-white">
-                Manage Your Daily Attendance
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7" />
+                </svg>
+              </span>
+            </div>
+            <p className="mt-3 font-mono text-2xl font-extrabold text-slate-900">
+              {markoutTime || "-- : -- : --"}
+            </p>
+            <p className="mt-1 text-xs font-medium text-rose-600">
+              {markoutTime ? "✓ Evening check-out recorded" : "Awaiting check-out"}
+            </p>
+          </div>
+
+          {/* Card 3: Active Duration */}
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-indigo-300 hover:shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Active Shift Duration
+              </span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+            <p className="mt-3 font-mono text-2xl font-extrabold text-indigo-600">
+              {totalDuration || (isPresent ? liveElapsed : "00h 00m 00s")}
+            </p>
+            <p className="mt-1 text-xs font-medium text-slate-500">
+              {totalDuration
+                ? "Total hours logged today"
+                : isPresent
+                ? "Live timer counting..."
+                : "Starts when you Mark In"}
+            </p>
+          </div>
+        </div>
+
+        {/* =========================================================
+            3. MODERN SHIFT ACTION PANEL (MARK IN & MARK OUT)
+           ========================================================= */}
+        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col justify-between gap-2 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Daily Shift Attendance
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-slate-400">
-                Your attendance remains <span className="font-bold text-rose-400">Absent</span> until you check in. Click <span className="font-bold text-emerald-400">Mark In</span> to begin your session.
+              <p className="text-xs text-slate-500">
+                Mark In at the start of your class and Mark Out when you finish for the day.
               </p>
+            </div>
+            <span
+              className={`self-start rounded-full px-3 py-1 text-xs font-bold sm:self-auto ${
+                isShiftCompleted
+                  ? "bg-indigo-50 text-indigo-700"
+                  : isPresent
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-700"
+              }`}
+            >
+              {isShiftCompleted
+                ? "Shift Completed"
+                : isPresent
+                ? "Session Active"
+                : "Pending Check-In"}
+            </span>
+          </div>
 
-              {/* Action Buttons Grid */}
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {/* MARK IN BUTTON */}
-                <button
-                  type="button"
-                  onClick={handleMarkIn}
-                  disabled={loadingAction || isPresent}
-                  style={
-                    !isPresent
-                      ? { background: "linear-gradient(135deg, #10B981 0%, #0D9488 100%)" }
-                      : { background: "rgba(16, 185, 129, 0.12)" }
-                  }
-                  className={`group relative flex flex-col items-start justify-between rounded-2xl p-5 text-left transition-all duration-200 ${
-                    isPresent
-                      ? "cursor-default border border-emerald-400/40"
-                      : "cursor-pointer shadow-lg shadow-emerald-600/25 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98]"
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                        isPresent ? "bg-emerald-500 text-white" : "bg-white/20 text-white"
-                      }`}
-                    >
-                      {isPresent ? (
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                        </svg>
-                      )}
-                    </div>
-                    <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                      Step 01
-                    </span>
-                  </div>
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {/* MARK IN ACTION CARD */}
+            <div
+              className={`flex flex-col justify-between rounded-2xl border p-6 transition-all ${
+                isPresent
+                  ? "border-emerald-200 bg-emerald-50/40"
+                  : "border-slate-200 bg-slate-50/50 hover:border-emerald-300 hover:bg-white hover:shadow-md"
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    </svg>
+                  </span>
+                  <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200/80">
+                    Morning Entry
+                  </span>
+                </div>
 
-                  <div className="mt-5">
-                    <span className="block text-base font-extrabold text-white">
-                      {isPresent
-                        ? "Marked In ✓"
-                        : loadingAction
-                        ? "Processing..."
-                        : "Mark In"}
-                    </span>
-                    <span className="mt-0.5 block text-xs font-medium text-emerald-100/90">
-                      {markinTime ? `Logged at ${markinTime}` : "Start shift & set Present"}
-                    </span>
-                  </div>
-                </button>
-
-                {/* MARK OUT BUTTON */}
-                <button
-                  type="button"
-                  onClick={handleMarkOut}
-                  disabled={loadingAction || !isPresent || Boolean(markoutTime)}
-                  style={
-                    markoutTime
-                      ? { background: "rgba(99, 102, 241, 0.14)" }
-                      : !isPresent
-                      ? { background: "rgba(255, 255, 255, 0.03)" }
-                      : { background: "linear-gradient(135deg, #F43F5E 0%, #EA580C 100%)" }
-                  }
-                  className={`group relative flex flex-col items-start justify-between rounded-2xl p-5 text-left transition-all duration-200 ${
-                    markoutTime
-                      ? "cursor-default border border-indigo-400/40"
-                      : !isPresent
-                      ? "cursor-not-allowed border border-dashed border-white/15 opacity-60"
-                      : "cursor-pointer shadow-lg shadow-rose-600/25 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98]"
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                        markoutTime
-                          ? "bg-indigo-500 text-white"
-                          : !isPresent
-                          ? "bg-white/10 text-slate-400"
-                          : "bg-white/20 text-white"
-                      }`}
-                    >
-                      {markoutTime ? (
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                      )}
-                    </div>
-                    <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                      Step 02
-                    </span>
-                  </div>
-
-                  <div className="mt-5">
-                    <span className="block text-base font-extrabold text-white">
-                      {markoutTime
-                        ? "Marked Out ✓"
-                        : loadingAction
-                        ? "Processing..."
-                        : "Mark Out"}
-                    </span>
-                    <span className="mt-0.5 block text-xs font-medium text-slate-200/90">
-                      {markoutTime
-                        ? `Logged at ${markoutTime}`
-                        : isPresent
-                        ? "End shift & save hours"
-                        : "Requires Mark In first"}
-                    </span>
-                  </div>
-                </button>
+                <h3 className="mt-4 text-base font-extrabold text-slate-900">
+                  Start Teaching Shift
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  {markinTime
+                    ? `You checked in today at ${markinTime}.`
+                    : "Changes your attendance status from Absent to Present."}
+                </p>
               </div>
+
+              <button
+                type="button"
+                onClick={handleMarkIn}
+                disabled={loadingAction || isPresent}
+                className={`mt-6 w-full rounded-xl py-3 px-4 text-xs font-extrabold uppercase tracking-wider transition-all ${
+                  isPresent
+                    ? "cursor-default bg-emerald-600/15 text-emerald-800"
+                    : "cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 active:scale-[0.99]"
+                }`}
+              >
+                {isPresent
+                  ? "Already Marked In ✓"
+                  : loadingAction
+                  ? "Recording..."
+                  : "Mark In Now"}
+              </button>
             </div>
 
-            {/* Bottom Interactive Shift Activity Feed */}
-            <div className="mt-7 rounded-2xl border border-white/10 bg-black/25 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Today&apos;s Activity Log
-              </p>
-              <div className="mt-3 space-y-2.5 text-xs">
+            {/* MARK OUT ACTION CARD */}
+            <div
+              className={`flex flex-col justify-between rounded-2xl border p-6 transition-all ${
+                markoutTime
+                  ? "border-indigo-200 bg-indigo-50/40"
+                  : !isPresent
+                  ? "border-slate-200 bg-slate-50/40 opacity-75"
+                  : "border-slate-200 bg-slate-50/50 hover:border-rose-300 hover:bg-white hover:shadow-md"
+              }`}
+            >
+              <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-slate-300">
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        isPresent ? "bg-emerald-400" : "bg-slate-600"
-                      }`}
-                    ></span>
-                    Morning Shift Check-In
+                  <span
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm ${
+                      markoutTime
+                        ? "bg-indigo-600"
+                        : !isPresent
+                        ? "bg-slate-400"
+                        : "bg-rose-600"
+                    }`}
+                  >
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
                   </span>
-                  <span className="font-mono font-bold text-emerald-300">
-                    {markinTime || "Pending"}
+                  <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200/80">
+                    Shift Checkout
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-slate-300">
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        markoutTime ? "bg-rose-400" : isPresent ? "bg-cyan-400 animate-ping" : "bg-slate-600"
-                      }`}
-                    ></span>
-                    Evening Shift Check-Out
-                  </span>
-                  <span className="font-mono font-bold text-rose-300">
-                    {markoutTime || (isPresent ? "Active Session" : "Pending")}
-                  </span>
-                </div>
+                <h3 className="mt-4 text-base font-extrabold text-slate-900">
+                  End Teaching Shift
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  {markoutTime
+                    ? `You checked out today at ${markoutTime}.`
+                    : isPresent
+                    ? "Logs your exit time and saves total working hours."
+                    : "Complete Mark In first to unlock Mark Out."}
+                </p>
               </div>
+
+              <button
+                type="button"
+                onClick={handleMarkOut}
+                disabled={loadingAction || !isPresent || Boolean(markoutTime)}
+                className={`mt-6 w-full rounded-xl py-3 px-4 text-xs font-extrabold uppercase tracking-wider transition-all ${
+                  markoutTime
+                    ? "cursor-default bg-indigo-600/15 text-indigo-800"
+                    : !isPresent
+                    ? "cursor-not-allowed bg-slate-200 text-slate-500"
+                    : "cursor-pointer bg-rose-600 text-white shadow-md shadow-rose-600/20 hover:bg-rose-700 active:scale-[0.99]"
+                }`}
+              >
+                {markoutTime
+                  ? "Already Marked Out ✓"
+                  : loadingAction
+                  ? "Recording..."
+                  : "Mark Out Now"}
+              </button>
             </div>
           </div>
         </div>
