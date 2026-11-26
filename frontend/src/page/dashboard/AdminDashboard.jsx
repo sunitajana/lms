@@ -511,8 +511,8 @@ const AdminDashboard = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Top Header */}
         <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="w-full text-left sm:w-auto">
+            <div className="flex items-center justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-ping"></span>
                 LEARNNEXT PRO
@@ -522,12 +522,19 @@ const AdminDashboard = () => {
               </span>
             </div>
             <h1
-              style={{ fontSize: "38px", lineHeight: "1.2" }}
-              className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text font-extrabold tracking-tight text-transparent"
+              style={{
+                fontSize: "38px",
+                lineHeight: "1.2",
+                textAlign: "left",
+                marginLeft: "0",
+                paddingLeft: "0",
+                display: "block",
+              }}
+              className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-left font-extrabold tracking-tight text-transparent"
             >
               Admin Hub & Analytics
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-1 text-left text-xs sm:text-sm text-slate-500">
               Manage instructors, verify teacher daily attendance, and monitor students.
             </p>
           </div>

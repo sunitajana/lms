@@ -103,7 +103,6 @@ export async function attandanceTeacherMarkout(req, res) {
 }
 
 
-// লগইন করা টিচারের আজকের অ্যাটেনডেন্স ডাটাবেস থেকে আনা
 export async function getTodayTeacherAttendance(req, res) {
     try {
         const teacher = req.user._id;
