@@ -994,7 +994,7 @@ const TeacherAttendance = () => {
         </div>
       )}
     </div>
-  );
+  );   
 };
 
 export default TeacherAttendance;
