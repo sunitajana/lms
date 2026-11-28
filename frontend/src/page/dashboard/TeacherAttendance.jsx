@@ -13,7 +13,6 @@ const TeacherAttendance = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(8);
 
-  // Local test korle "http://localhost:5000/api/admin" use koro
   const BASE_URL = "https://lms-d6s3.onrender.com/api/admin";
 
   const getAuthConfig = () => {
@@ -89,7 +88,6 @@ const TeacherAttendance = () => {
     setSelectedIds([]);
   }, [searchQuery, dateFilter, statusFilter, rowsPerPage]);
 
-  // Approve Attendance
   const handleApprove = async (id) => {
     try {
       await axios.put(`${BASE_URL}/approve-attendance/${id}`, {}, getAuthConfig());
@@ -104,7 +102,6 @@ const TeacherAttendance = () => {
     }
   };
 
-  // Reject Attendance
   const handleReject = async (id) => {
     try {
       await axios.put(`${BASE_URL}/reject-attendance/${id}`, {}, getAuthConfig());
@@ -119,7 +116,6 @@ const TeacherAttendance = () => {
     }
   };
 
-  // Bulk Approve
   const handleBulkApprove = async () => {
     try {
       await Promise.all(
@@ -141,7 +137,6 @@ const TeacherAttendance = () => {
     }
   };
 
-  // Export CSV
   const handleExportCSV = () => {
     if (filteredList.length === 0) {
       toast.info("No records to export.");
@@ -169,14 +164,12 @@ const TeacherAttendance = () => {
     toast.success("Attendance CSV downloaded!");
   };
 
-  // Counts
   const getApproval = (item) => (item.approvalStatus || "Pending").toLowerCase();
   const totalCount = attendances.length;
   const pendingCount = attendances.filter((a) => getApproval(a) === "pending").length;
   const approvedCount = attendances.filter((a) => getApproval(a) === "approved").length;
   const rejectedCount = attendances.filter((a) => getApproval(a) === "rejected").length;
 
-  // Filter Logic
   const filteredList = attendances.filter((att) => {
     const t = typeof att.teacher === "object" && att.teacher !== null ? att.teacher : {};
     const name = (t.name || t.fullName || t.username || "").toLowerCase();
@@ -192,7 +185,6 @@ const TeacherAttendance = () => {
     return matchesSearch && matchesDate && matchesStatus;
   });
 
-  // Pagination
   const totalPages = Math.max(1, Math.ceil(filteredList.length / rowsPerPage));
   const paginatedList = filteredList.slice(
     (currentPage - 1) * rowsPerPage,
@@ -246,28 +238,52 @@ const TeacherAttendance = () => {
 
   return (
     <div className="sunita_teacher_attendance min-h-screen bg-gradient-to-br from-indigo-50/60 via-slate-50 to-purple-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
+      {/* Custom Stylish Table Scrollbar CSS */}
+      <style>{`
+        .sunita_custom_scrollbar::-webkit-scrollbar {
+          height: 7px;
+          width: 7px;
+        }
+        .sunita_custom_scrollbar::-webkit-scrollbar-track {
+          background: #eef2ff;
+          border-radius: 9999px;
+        }
+        .sunita_custom_scrollbar::-webkit-scrollbar-thumb {
+          background: linear-gradient(90deg, #6366f1, #8b5cf6);
+          border-radius: 9999px;
+        }
+        .sunita_custom_scrollbar::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(90deg, #4f46e5, #7c3aed);
+        }
+        .sunita_custom_scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: #6366f1 #eef2ff;
+        }
+      `}</style>
+
       <div className="mx-auto max-w-7xl space-y-6">
-        {/* Page Header */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-3 py-0.5 text-[11px] font-bold text-violet-700">
+        {/* Compact Header with Side-by-Side Buttons */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-5 shadow-sm backdrop-blur-md md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-violet-700">
               <span className="h-1.5 w-1.5 rounded-full bg-violet-600 animate-ping"></span>
               ATTENDANCE MANAGEMENT
             </span>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+            <h1 className="mt-1.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-2xl">
               Teacher Attendance Verification
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500">
               Monitor teacher daily Mark-In, Mark-Out, active duration, and approve or reject logs.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* 2 Buttons Pashapashi (Side by Side) */}
+          <div className="flex shrink-0 flex-nowrap items-center gap-2.5">
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               Export CSV
@@ -276,10 +292,10 @@ const TeacherAttendance = () => {
             <button
               onClick={fetchAttendances}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95 disabled:opacity-60"
             >
               <svg
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -338,7 +354,6 @@ const TeacherAttendance = () => {
 
           {/* Filter Tabs, Date Picker & Search */}
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 xl:flex-row xl:items-center xl:justify-between">
-            {/* Status Tabs */}
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { key: "all", label: "All", count: totalCount, active: "from-indigo-600 to-violet-600" },
@@ -370,7 +385,6 @@ const TeacherAttendance = () => {
               })}
             </div>
 
-            {/* Date Picker + Search Input */}
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <div className="flex items-center gap-1.5">
                 <input
@@ -419,12 +433,12 @@ const TeacherAttendance = () => {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="overflow-x-auto">
+          {/* Table with Custom Stylish Scrollbar */}
+          <div className="sunita_custom_scrollbar overflow-x-auto pb-2">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-indigo-100 bg-gradient-to-r from-indigo-50/90 via-violet-50/70 to-purple-50/90 text-[11px] font-bold uppercase tracking-wider text-indigo-950">
-                  <th className="w-10 px-6 py-4">
+                  <th className="w-10 px-5 py-3.5">
                     <input
                       type="checkbox"
                       checked={
@@ -435,27 +449,27 @@ const TeacherAttendance = () => {
                       className="h-4 w-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
                     />
                   </th>
-                  <th className="px-4 py-4">Teacher</th>
-                  <th className="px-4 py-4">Date</th>
-                  <th className="px-4 py-4">Mark In</th>
-                  <th className="px-4 py-4">Mark Out</th>
-                  <th className="px-4 py-4">Total Duration</th>
-                  <th className="px-4 py-4">Approval Status</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th className="px-4 py-3.5">Teacher</th>
+                  <th className="px-4 py-3.5">Date</th>
+                  <th className="px-4 py-3.5">Mark In</th>
+                  <th className="px-4 py-3.5">Mark Out</th>
+                  <th className="px-4 py-3.5">Total Duration</th>
+                  <th className="px-4 py-3.5">Approval Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   [...Array(5)].map((_, i) => (
                     <tr key={i} className="animate-pulse">
-                      <td className="px-6 py-4"><div className="h-4 w-4 rounded bg-slate-200"></div></td>
+                      <td className="px-5 py-4"><div className="h-4 w-4 rounded bg-slate-200"></div></td>
                       <td className="px-4 py-4"><div className="h-4 w-36 rounded bg-slate-200"></div></td>
                       <td className="px-4 py-4"><div className="h-4 w-24 rounded bg-slate-200"></div></td>
                       <td className="px-4 py-4"><div className="h-5 w-20 rounded bg-slate-200"></div></td>
                       <td className="px-4 py-4"><div className="h-5 w-20 rounded bg-slate-200"></div></td>
                       <td className="px-4 py-4"><div className="h-4 w-24 rounded bg-slate-200"></div></td>
                       <td className="px-4 py-4"><div className="h-6 w-20 rounded-full bg-slate-200"></div></td>
-                      <td className="px-6 py-4 text-right"><div className="ml-auto h-7 w-28 rounded-lg bg-slate-200"></div></td>
+                      <td className="px-5 py-4 text-right"><div className="ml-auto h-7 w-28 rounded-lg bg-slate-200"></div></td>
                     </tr>
                   ))
                 ) : errorMsg ? (
@@ -501,7 +515,7 @@ const TeacherAttendance = () => {
                           isChecked ? "bg-indigo-50/70" : "hover:bg-indigo-50/35"
                         }`}
                       >
-                        <td className="px-6 py-4">
+                        <td className="px-5 py-3.5">
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -510,7 +524,7 @@ const TeacherAttendance = () => {
                           />
                         </td>
 
-                        <td className="px-4 py-4">
+                        <td className="whitespace-nowrap px-4 py-3.5">
                           <div className="flex items-center gap-3">
                             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-xs font-extrabold text-white shadow-xs">
                               <span>{initials}</span>
@@ -532,17 +546,17 @@ const TeacherAttendance = () => {
                           </div>
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-4 font-mono text-xs font-bold text-slate-700">
+                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-slate-700">
                           {att.date || "N/A"}
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-4">
+                        <td className="whitespace-nowrap px-4 py-3.5">
                           <span className="inline-flex items-center rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                             {formatTimeIST(att.markin) || "Not Marked"}
                           </span>
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-4">
+                        <td className="whitespace-nowrap px-4 py-3.5">
                           {att.markout ? (
                             <span className="inline-flex items-center rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
                               {formatTimeIST(att.markout)}
@@ -554,11 +568,11 @@ const TeacherAttendance = () => {
                           )}
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-4 text-xs font-extrabold text-indigo-700">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs font-extrabold text-indigo-700">
                           {att.totalduration || "In Progress"}
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-4">
+                        <td className="whitespace-nowrap px-4 py-3.5">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold capitalize ${
                               lowerApproval === "approved"
@@ -581,7 +595,7 @@ const TeacherAttendance = () => {
                           </span>
                         </td>
 
-                        <td className="whitespace-nowrap px-6 py-4 text-right">
+                        <td className="whitespace-nowrap px-5 py-3.5 text-right">
                           <div className="inline-flex items-center justify-end gap-1.5">
                             {lowerApproval !== "approved" && (
                               <button
