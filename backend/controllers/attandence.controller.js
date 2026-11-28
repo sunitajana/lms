@@ -67,12 +67,16 @@ export async function attandanceTeacherMarkout(req, res) {
             });
         }
 
-        // Direct milliseconds ber korar logic
+        // Milliseconds, Seconds, Minutes, Hours sob ber kora holo
         const markoutNow = new Date();
-        const totalMilliseconds = markoutNow - new Date(existingAttandance.markin);
+        const ms = markoutNow - new Date(existingAttandance.markin);
+
+        const seconds = Math.floor((ms / 1000) % 60);
+        const minutes = Math.floor((ms / (1000 * 60)) % 60);
+        const hours = Math.floor(ms / (1000 * 60 * 60));
 
         existingAttandance.markout = markoutNow.toISOString();
-        existingAttandance.totalduration = totalMilliseconds;
+        existingAttandance.totalduration = ms; // Database-e milliseconds save hobe
         await existingAttandance.save();
 
         return res.status(200).json({
@@ -82,7 +86,8 @@ export async function attandanceTeacherMarkout(req, res) {
                 status: existingAttandance.status,
                 markin: new Date(existingAttandance.markin).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }),
                 markout: ISTTime(),
-                totalduration: totalMilliseconds // Direct milliseconds save ar show hobe
+                totaldurationMs: ms,
+                activeTime: `${hours} hr ${minutes} min ${seconds} sec`
             }
         });
     } catch (error) {
