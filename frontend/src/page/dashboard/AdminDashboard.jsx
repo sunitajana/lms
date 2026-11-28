@@ -40,7 +40,7 @@ const AdminDashboard = () => {
     return {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       withCredentials: true,
-    };
+    }; 
   };
 
   // ইউজারের সাইন-আপের ছবি বের করার হেল্পার
