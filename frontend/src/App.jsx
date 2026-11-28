@@ -80,6 +80,7 @@ function App() {
             <Route path="rejected-teachers" element={<RejectTeacher />} />
             <Route path="students" element={<Student />} />
             <Route path="courses" element={<Courses />} />
+            <Route path="teacher-attendance" element={<TeacherAttendance />} />
           </Route>
         </Route>
 
