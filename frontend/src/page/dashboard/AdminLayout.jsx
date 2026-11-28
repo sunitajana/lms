@@ -177,7 +177,7 @@ const AdminLayout = () => {
                         ? "text-indigo-400"
                         : "text-slate-500 group-hover:text-indigo-400"
                     }`}
-                    fill="none"
+                    fill="none"  
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                     strokeWidth="2"
