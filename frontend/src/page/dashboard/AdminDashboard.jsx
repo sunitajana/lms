@@ -13,6 +13,15 @@ const AdminDashboard = () => {
   const [teacherPage, setTeacherPage] = useState(1);
   const [teacherPerPage, setTeacherPerPage] = useState(6);
 
+  // Teacher Attendance States (MarkIn / MarkOut Approval)
+  const [attendances, setAttendances] = useState([]);
+  const [loadingAttendance, setLoadingAttendance] = useState(true);
+  const [attendanceErrorMsg, setAttendanceErrorMsg] = useState("");
+  const [attendanceSearch, setAttendanceSearch] = useState("");
+  const [attendanceFilter, setAttendanceFilter] = useState("all");
+  const [attendancePage, setAttendancePage] = useState(1);
+  const [attendancePerPage, setAttendancePerPage] = useState(6);
+
   // Students States
   const [students, setStudents] = useState([]);
   const [loadingStudents, setLoadingStudents] = useState(true);
@@ -21,7 +30,7 @@ const AdminDashboard = () => {
   const [studentPage, setStudentPage] = useState(1);
   const [studentPerPage, setStudentPerPage] = useState(6);
 
-  // Common Profile Drawer State (Teacher বা Student যে কারো ডিটেইলস দেখার জন্য)
+  // Common Profile Drawer State
   const [selectedUser, setSelectedUser] = useState(null);
 
   const BASE_URL = "https://lms-d6s3.onrender.com/api/admin";
@@ -55,6 +64,22 @@ const AdminDashboard = () => {
     return null;
   };
 
+  // ISO Timestamp বা IST Time String ফরম্যাট করার হেল্পার
+  const formatAttendanceTime = (timeVal) => {
+    if (!timeVal) return "Not Marked";
+    const parsed = new Date(timeVal);
+    if (!isNaN(parsed.getTime()) && timeVal.includes("T")) {
+      return parsed.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      });
+    }
+    return timeVal;
+  };
+
   // রেসপন্স থেকে অ্যারে বের করার কমন হেল্পার
   const extractArrayFromResponse = (data) => {
     if (Array.isArray(data)) return data;
@@ -84,7 +109,24 @@ const AdminDashboard = () => {
     }
   };
 
-  // ২. ডেটাবেস থেকে স্টুডেন্টদের ডেটা ফেচ করা
+  // ২. ডেটাবেস থেকে টিচারদের MarkIn/MarkOut অ্যাটেনডেন্স ফেচ করা
+  const fetchTeacherAttendances = async () => {
+    try {
+      setLoadingAttendance(true);
+      setAttendanceErrorMsg("");
+      const response = await axios.get(`${BASE_URL}/getAllTeacherAttendance`, getAuthConfig());
+      setAttendances(extractArrayFromResponse(response.data));
+    } catch (error) {
+      console.error("Attendance Fetch Error:", error);
+      const backendError =
+        error.response?.data?.message || error.response?.statusText || error.message;
+      setAttendanceErrorMsg(`Error (${error.response?.status || "Network"}): ${backendError}`);
+    } finally {
+      setLoadingAttendance(false);
+    }
+  };
+
+  // ৩. ডেটাবেস থেকে স্টুডেন্টদের ডেটা ফেচ করা
   const fetchStudents = async () => {
     try {
       setLoadingStudents(true);
@@ -105,6 +147,7 @@ const AdminDashboard = () => {
   // একসাথে সব ডেটা লোড ও রিফ্রেশ করা
   const syncAllData = () => {
     fetchTeachers();
+    fetchTeacherAttendances();
     fetchStudents();
   };
 
@@ -116,6 +159,10 @@ const AdminDashboard = () => {
     setTeacherPage(1);
     setSelectedIds([]);
   }, [teacherSearch, statusFilter, teacherPerPage]);
+
+  useEffect(() => {
+    setAttendancePage(1);
+  }, [attendanceSearch, attendanceFilter, attendancePerPage]);
 
   useEffect(() => {
     setStudentPage(1);
@@ -154,6 +201,36 @@ const AdminDashboard = () => {
       toast.warning("Instructor rejected.");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to reject instructor");
+    }
+  };
+
+  // টিচার অ্যাটেনডেন্স অ্যাপ্রুভ করা
+  const handleApproveAttendance = async (attendanceId) => {
+    try {
+      await axios.put(`${BASE_URL}/approve-attendance/${attendanceId}`, {}, getAuthConfig());
+      setAttendances((prev) =>
+        prev.map((item) =>
+          item._id === attendanceId ? { ...item, approvalStatus: "Approved" } : item
+        )
+      );
+      toast.success("Teacher attendance approved!");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to approve attendance");
+    }
+  };
+
+  // টিচার অ্যাটেনডেন্স রিজেক্ট করা
+  const handleRejectAttendance = async (attendanceId) => {
+    try {
+      await axios.put(`${BASE_URL}/reject-attendance/${attendanceId}`, {}, getAuthConfig());
+      setAttendances((prev) =>
+        prev.map((item) =>
+          item._id === attendanceId ? { ...item, approvalStatus: "Rejected" } : item
+        )
+      );
+      toast.warning("Teacher attendance rejected.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to reject attendance");
     }
   };
 
@@ -297,11 +374,41 @@ const AdminDashboard = () => {
     return matchesSearch && statusLabel === statusFilter;
   });
 
-  // পেজিনেশন (Teachers)
   const totalTeacherPages = Math.max(1, Math.ceil(filteredTeachers.length / teacherPerPage));
   const paginatedTeachers = filteredTeachers.slice(
     (teacherPage - 1) * teacherPerPage,
     teacherPage * teacherPerPage
+  );
+
+  // অ্যাটেনডেন্স স্ট্যাটাস ও ফিল্টার
+  const getAttendanceStatus = (att) => (att.approvalStatus || "Pending").toLowerCase();
+  const pendingAttCount = attendances.filter((a) => getAttendanceStatus(a) === "pending").length;
+  const approvedAttCount = attendances.filter((a) => getAttendanceStatus(a) === "approved").length;
+  const rejectedAttCount = attendances.filter((a) => getAttendanceStatus(a) === "rejected").length;
+
+  const filteredAttendances = attendances.filter((att) => {
+    const teacherObj = typeof att.teacher === "object" && att.teacher !== null ? att.teacher : {};
+    const name = (teacherObj.name || teacherObj.fullName || teacherObj.username || "").toLowerCase();
+    const email = (teacherObj.email || "").toLowerCase();
+    const dateStr = (att.date || "").toLowerCase();
+
+    const matchesSearch =
+      name.includes(attendanceSearch.toLowerCase()) ||
+      email.includes(attendanceSearch.toLowerCase()) ||
+      dateStr.includes(attendanceSearch.toLowerCase());
+
+    const currentApproval = getAttendanceStatus(att);
+    if (attendanceFilter === "all") return matchesSearch;
+    return matchesSearch && currentApproval === attendanceFilter;
+  });
+
+  const totalAttendancePages = Math.max(
+    1,
+    Math.ceil(filteredAttendances.length / attendancePerPage)
+  );
+  const paginatedAttendances = filteredAttendances.slice(
+    (attendancePage - 1) * attendancePerPage,
+    attendancePage * attendancePerPage
   );
 
   // সার্চ (Students)
@@ -314,7 +421,6 @@ const AdminDashboard = () => {
     );
   });
 
-  // পেজিনেশন (Students)
   const totalStudentPages = Math.max(1, Math.ceil(filteredStudents.length / studentPerPage));
   const paginatedStudents = filteredStudents.slice(
     (studentPage - 1) * studentPerPage,
@@ -346,9 +452,8 @@ const AdminDashboard = () => {
     return gradients[index % gradients.length];
   };
 
-  const isAnyLoading = loadingTeachers || loadingStudents;
+  const isAnyLoading = loadingTeachers || loadingStudents || loadingAttendance;
 
-  // ৪টি ভাইব্র্যান্ট গ্রেডিয়েন্ট কার্ড
   const gradientCards = [
     {
       title: "Total Instructors",
@@ -377,8 +482,8 @@ const AdminDashboard = () => {
     },
     {
       title: "Pending Approvals",
-      value: pendingCount,
-      subtitle: pendingCount > 0 ? "Action Required Now" : "All Requests Cleared",
+      value: pendingCount + pendingAttCount,
+      subtitle: `${pendingCount} Teachers • ${pendingAttCount} Attendance`,
       gradient: "from-amber-500 via-orange-500 to-rose-500",
       shadow: "shadow-orange-500/25",
       icon: (
@@ -420,7 +525,7 @@ const AdminDashboard = () => {
               Admin Hub & Analytics
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
-              Manage instructors, monitor enrolled students, and track platform metrics.
+              Manage instructors, verify teacher daily attendance, and monitor students.
             </p>
           </div>
 
@@ -529,7 +634,338 @@ const AdminDashboard = () => {
         </div>
 
         {/* =========================================================
-            SECTION 1: REGISTERED INSTRUCTORS (TEACHERS) TABLE
+            NEW SECTION: TEACHER ATTENDANCE (MARKIN / MARKOUT APPROVAL)
+           ========================================================= */}
+        <div className="overflow-hidden rounded-2xl border border-purple-100/90 bg-white shadow-md shadow-purple-950/5">
+          <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-purple-50/70 via-white to-fuchsia-50/50 px-6 py-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-xs">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Teacher Attendance Logs (MarkIn & MarkOut)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Verify teacher check-in/out timings and approve or reject attendance
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700">
+              {attendances.length} Logs
+            </span>
+          </div>
+
+          {/* Attendance Filter Tabs & Search */}
+          <div className="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { key: "all", label: "All Logs", count: attendances.length, activeGrad: "from-violet-600 to-fuchsia-600" },
+                { key: "pending", label: "Pending", count: pendingAttCount, activeGrad: "from-amber-500 to-orange-500" },
+                { key: "approved", label: "Approved", count: approvedAttCount, activeGrad: "from-emerald-500 to-teal-600" },
+                { key: "rejected", label: "Rejected", count: rejectedAttCount, activeGrad: "from-rose-500 to-pink-600" },
+              ].map((tab) => {
+                const isActive = attendanceFilter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    onClick={() => setAttendanceFilter(tab.key)}
+                    className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                      isActive
+                        ? `bg-gradient-to-r ${tab.activeGrad} text-white shadow-sm`
+                        : "bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-700"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
+                        isActive ? "bg-white/25 text-white" : "bg-white text-slate-700"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <svg
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search teacher or date (YYYY-MM-DD)..."
+                value={attendanceSearch}
+                onChange={(e) => setAttendanceSearch(e.target.value)}
+                className="w-full rounded-xl border border-purple-100 bg-purple-50/40 py-2 pl-10 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 transition focus:border-purple-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-purple-500/15"
+              />
+              {attendanceSearch && (
+                <button
+                  onClick={() => setAttendanceSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Attendance Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-purple-100 bg-gradient-to-r from-purple-50/90 via-violet-50/60 to-fuchsia-50/90 text-[11px] font-bold uppercase tracking-wider text-purple-950">
+                  <th className="px-6 py-4">Teacher</th>
+                  <th className="px-4 py-4">Date</th>
+                  <th className="px-4 py-4">Mark In</th>
+                  <th className="px-4 py-4">Mark Out</th>
+                  <th className="px-4 py-4">Total Duration</th>
+                  <th className="px-4 py-4">Approval Status</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loadingAttendance ? (
+                  [...Array(3)].map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="px-6 py-4"><div className="h-4 w-32 rounded bg-slate-200"></div></td>
+                      <td className="px-4 py-4"><div className="h-4 w-24 rounded bg-slate-200"></div></td>
+                      <td className="px-4 py-4"><div className="h-4 w-20 rounded bg-slate-200"></div></td>
+                      <td className="px-4 py-4"><div className="h-4 w-20 rounded bg-slate-200"></div></td>
+                      <td className="px-4 py-4"><div className="h-4 w-24 rounded bg-slate-200"></div></td>
+                      <td className="px-4 py-4"><div className="h-6 w-20 rounded-full bg-slate-200"></div></td>
+                      <td className="px-6 py-4 text-right"><div className="ml-auto h-7 w-28 rounded-lg bg-slate-200"></div></td>
+                    </tr>
+                  ))
+                ) : attendanceErrorMsg ? (
+                  <tr>
+                    <td colSpan="7" className="px-6 py-8 text-center">
+                      <div className="mx-auto max-w-md rounded-2xl border border-rose-200 bg-rose-50 p-4">
+                        <p className="text-sm font-bold text-rose-800">{attendanceErrorMsg}</p>
+                        <p className="mt-1 text-xs text-rose-600">
+                          Ensure backend route <code>/api/admin/getAllTeacherAttendance</code> is active
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : paginatedAttendances.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="px-6 py-10 text-center">
+                      <p className="text-sm font-bold text-purple-600">
+                        No teacher attendance records found
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedAttendances.map((att, idx) => {
+                    const globalIndex = (attendancePage - 1) * attendancePerPage + idx;
+                    const teacherObj =
+                      typeof att.teacher === "object" && att.teacher !== null
+                        ? att.teacher
+                        : teachers.find((t) => t._id === att.teacher) || {};
+
+                    const teacherName =
+                      teacherObj.name ||
+                      teacherObj.fullName ||
+                      teacherObj.username ||
+                      "Teacher";
+                    const teacherEmail = teacherObj.email || `ID: ${String(att.teacher).slice(-6)}`;
+                    const initials = teacherName.slice(0, 2).toUpperCase();
+                    const teacherImg = getUserImage(teacherObj);
+
+                    const approval = att.approvalStatus || "Pending";
+                    const lowerApproval = approval.toLowerCase();
+
+                    return (
+                      <tr key={att._id || globalIndex} className="transition-colors hover:bg-purple-50/35">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br ${getAvatarGradient(
+                                globalIndex
+                              )} text-xs font-extrabold text-white shadow-xs`}
+                            >
+                              <span>{initials}</span>
+                              {teacherImg && (
+                                <img
+                                  src={teacherImg}
+                                  alt={teacherName}
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                  className="absolute inset-0 h-full w-full object-cover"
+                                />
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-bold text-slate-900">{teacherName}</p>
+                              <p className="text-xs text-slate-400">{teacherEmail}</p>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4 font-mono text-xs font-bold text-slate-700">
+                          {att.date || "N/A"}
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                            {formatAttendanceTime(att.markin)}
+                          </span>
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4">
+                          {att.markout ? (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
+                              {formatAttendanceTime(att.markout)}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                              Active / Not Out
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4 text-xs font-extrabold text-indigo-700">
+                          {att.totalduration || "In Progress"}
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold capitalize ${
+                              lowerApproval === "approved"
+                                ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-inset ring-emerald-500/30"
+                                : lowerApproval === "pending"
+                                ? "bg-amber-500/15 text-amber-700 ring-1 ring-inset ring-amber-500/30"
+                                : "bg-rose-500/15 text-rose-700 ring-1 ring-inset ring-rose-500/30"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                lowerApproval === "approved"
+                                  ? "bg-emerald-500"
+                                  : lowerApproval === "pending"
+                                  ? "bg-amber-500 animate-pulse"
+                                  : "bg-rose-500"
+                              }`}
+                            ></span>
+                            {approval}
+                          </span>
+                        </td>
+
+                        <td className="whitespace-nowrap px-6 py-4 text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {lowerApproval !== "approved" && (
+                              <button
+                                onClick={() => handleApproveAttendance(att._id)}
+                                className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95"
+                              >
+                                Approve
+                              </button>
+                            )}
+                            {lowerApproval !== "rejected" && (
+                              <button
+                                onClick={() => handleRejectAttendance(att._id)}
+                                className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
+                              >
+                                Reject
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Attendance Pagination Footer */}
+          {!loadingAttendance && filteredAttendances.length > 0 && (
+            <div className="flex flex-col items-center justify-between gap-4 border-t border-purple-50 bg-purple-50/30 px-6 py-4 text-slate-600 sm:flex-row">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span>
+                  Showing{" "}
+                  <span className="font-bold text-slate-900">
+                    {(attendancePage - 1) * attendancePerPage + 1}
+                  </span>
+                  –
+                  <span className="font-bold text-slate-900">
+                    {Math.min(attendancePage * attendancePerPage, filteredAttendances.length)}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-bold text-slate-900">
+                    {filteredAttendances.length}
+                  </span>{" "}
+                  logs
+                </span>
+                <span>•</span>
+                <div className="flex items-center gap-1.5">
+                  <span>Rows:</span>
+                  <select
+                    value={attendancePerPage}
+                    onChange={(e) => setAttendancePerPage(Number(e.target.value))}
+                    className="rounded-lg border border-purple-200 bg-white px-2 py-1 text-xs font-bold text-purple-700 focus:outline-none"
+                  >
+                    <option value={6}>6</option>
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                  </select>
+                </div>
+              </div>
+
+              {totalAttendancePages > 1 && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setAttendancePage((p) => Math.max(1, p - 1))}
+                    disabled={attendancePage === 1}
+                    className="rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-purple-700 transition hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Prev
+                  </button>
+                  {[...Array(totalAttendancePages)].map((_, index) => {
+                    const pageNum = index + 1;
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => setAttendancePage(pageNum)}
+                        className={`h-7 min-w-[28px] rounded-lg px-2.5 text-xs font-bold transition ${
+                          attendancePage === pageNum
+                            ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-purple-100/70 hover:text-purple-700"
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() =>
+                      setAttendancePage((p) => Math.min(totalAttendancePages, p + 1))
+                    }
+                    disabled={attendancePage === totalAttendancePages}
+                    className="rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-purple-700 transition hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* =========================================================
+            SECTION 2: REGISTERED INSTRUCTORS (TEACHERS) TABLE
            ========================================================= */}
         <div className="overflow-hidden rounded-2xl border border-indigo-100/80 bg-white shadow-md shadow-indigo-950/5">
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/40 px-6 py-4">
@@ -553,7 +989,6 @@ const AdminDashboard = () => {
             </span>
           </div>
 
-          {/* Bulk Action Bar */}
           {selectedIds.length > 0 && (
             <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-white">
               <span className="text-xs font-bold">
@@ -576,7 +1011,6 @@ const AdminDashboard = () => {
             </div>
           )}
 
-          {/* Filter Tabs & Search Toolbar */}
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               {[
@@ -617,11 +1051,7 @@ const AdminDashboard = () => {
                 stroke="currentColor"
                 strokeWidth="2.2"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
                 type="text"
@@ -641,7 +1071,6 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Teachers Table */}
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -947,10 +1376,9 @@ const AdminDashboard = () => {
         </div>
 
         {/* =========================================================
-            SECTION 2: REGISTERED STUDENTS TABLE
+            SECTION 3: REGISTERED STUDENTS TABLE
            ========================================================= */}
         <div className="overflow-hidden rounded-2xl border border-sky-100/90 bg-white shadow-md shadow-sky-950/5">
-          {/* Students Header & Search */}
           <div className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-sky-50/70 via-white to-cyan-50/50 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-sm">
@@ -974,7 +1402,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Student Search Box */}
             <div className="relative w-full sm:w-72">
               <svg
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-500"
@@ -983,11 +1410,7 @@ const AdminDashboard = () => {
                 stroke="currentColor"
                 strokeWidth="2.2"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
                 type="text"
@@ -1007,7 +1430,6 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Students Table */}
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -1254,7 +1676,7 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Slide-Over Profile Drawer (Works for both Teachers & Students) */}
+      {/* Slide-Over Profile Drawer */}
       {selectedUser && (
         <div
           onClick={() => setSelectedUser(null)}
@@ -1265,7 +1687,6 @@ const AdminDashboard = () => {
             className="flex h-full w-full max-w-md flex-col justify-between bg-white text-slate-900 shadow-2xl"
           >
             <div>
-              {/* Gradient Drawer Banner */}
               <div
                 className={`bg-gradient-to-r ${
                   selectedUser.userType === "student"
@@ -1315,7 +1736,6 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* Details List */}
               <div className="p-6 space-y-4">
                 <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs">
                   <div className="flex items-center justify-between border-b border-slate-200/60 pb-2.5">
@@ -1354,7 +1774,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Drawer Footer */}
             <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-4">
               <button
                 onClick={() => handleDelete(selectedUser._id, selectedUser.userType)}

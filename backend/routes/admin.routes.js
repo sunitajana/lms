@@ -8,6 +8,9 @@ import {
   getAllCourses,
   updateCourse,
   deleteCourse,
+  getAllTeacherAttendance,
+  approveTeacherAttendance,
+  rejectTeacherAttendance,
 } from "../controllers/admin.controller.js";
 import { roleMiddleware, verifyUser } from "../middleware/auth.middleware.js";
 import Course from "../models/course.model.js";
@@ -24,5 +27,10 @@ adminRouter.delete("/deleteUser/:id", verifyUser, roleMiddleware("admin"), delet
 adminRouter.get("/getAllCourses", verifyUser, roleMiddleware("admin"), getAllCourses);
 adminRouter.put("/updateCourse/:id", verifyUser, roleMiddleware("admin"), updateCourse);
 adminRouter.delete("/deleteCourse/:id", verifyUser, roleMiddleware("admin"), deleteCourse);
+
+// Teacher Attendance Approval Routes
+adminRouter.get("/getAllTeacherAttendance", verifyUser, roleMiddleware("admin"), getAllTeacherAttendance);
+adminRouter.put("/approve-attendance/:id", verifyUser, roleMiddleware("admin"), approveTeacherAttendance);
+adminRouter.put("/reject-attendance/:id", verifyUser, roleMiddleware("admin"), rejectTeacherAttendance);
 
 export default adminRouter;

@@ -2,6 +2,7 @@ import User from "../models/User.js";
 
 import Course from "../models/course.model.js";
 
+import Attandence from "../models/attandance.model.js";
 
 export async function getPendingTeachers(req, res) {
     try {
@@ -128,3 +129,55 @@ export const deleteCourse = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+
+// 1. Database theke sob teacher attendance ana
+export async function getAllTeacherAttendance(req, res) {
+    try {
+        const attendances = await Attandence.find()
+            .populate("teacher", "name fullName username email profilePic profileImage avatar image")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            message: "All teacher attendances fetched",
+            attendances
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+}
+
+// 2. Teacher Attendance Approve kora
+export async function approveTeacherAttendance(req, res) {
+    try {
+        const { id } = req.params;
+        const attendance = await Attandence.findByIdAndUpdate(
+            id,
+            { approvalStatus: "Approved" },
+            { new: true }
+        );
+        if (!attendance) return res.status(404).json({ message: "Attendance record not found" });
+
+        return res.status(200).json({ message: "Attendance approved", attendance });
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+}
+
+// 3. Teacher Attendance Reject kora
+export async function rejectTeacherAttendance(req, res) {
+    try {
+        const { id } = req.params;
+        const attendance = await Attandence.findByIdAndUpdate(
+            id,
+            { approvalStatus: "Rejected" },
+            { new: true }
+        );
+        if (!attendance) return res.status(404).json({ message: "Attendance record not found" });
+
+        return res.status(200).json({ message: "Attendance rejected", attendance });
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+}
