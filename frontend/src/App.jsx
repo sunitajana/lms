@@ -14,9 +14,11 @@ import RejectTeacher from "./page/dashboard/rejectTeacher.jsx";
 import Student from "./page/dashboard/Student.jsx";
 import Courses from "./page/dashboard/Courses.jsx";
 import TeacherAttendance from "./page/dashboard/TeacherAttendance.jsx";
+
 // Teacher Dashboard Imports
 import TeacherLayout from "./page/teacher-dashboard/TeacherLayout.jsx";
 import TeacherOverview from "./page/teacher-dashboard/TeacherOverview.jsx";
+import TeacherMarkAttendance from "./page/teacher-dashboard/TeacherMarkAttendance.jsx";
 import MyCourses from "./page/teacher-dashboard/MyCourses.jsx";
 import CreateCourse from "./page/teacher-dashboard/CreateCourse.jsx";
 import ManageCourseContent from "./page/teacher-dashboard/ManageCourseContent.jsx";
@@ -88,13 +90,13 @@ function App() {
         <Route element={<RequireAuth allowedRole="teacher" />}>
           <Route path="/teacher-dashboard" element={<TeacherLayout />}>
             <Route index element={<TeacherOverview />} />
+            <Route path="attendance" element={<TeacherMarkAttendance />} />
             <Route path="my-courses" element={<MyCourses />} />
             <Route path="create-course" element={<CreateCourse />} />
             <Route path="course/:courseId/content" element={<ManageCourseContent />} />
             <Route path="students" element={<EnrolledStudents />} />
             <Route path="earnings" element={<TeacherEarnings />} />
             <Route path="profile" element={<TeacherProfile />} />
-            <Route path="teacher-attendance" element={<TeacherAttendance />} />
           </Route>
         </Route>
       </Routes>
