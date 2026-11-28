@@ -13,7 +13,7 @@ import AproveTeacher from "./page/dashboard/aproveTeacher.jsx";
 import RejectTeacher from "./page/dashboard/rejectTeacher.jsx";
 import Student from "./page/dashboard/Student.jsx";
 import Courses from "./page/dashboard/Courses.jsx";
-
+import TeacherAttendance from "./page/dashboard/TeacherAttendance.jsx";
 // Teacher Dashboard Imports
 import TeacherLayout from "./page/teacher-dashboard/TeacherLayout.jsx";
 import TeacherOverview from "./page/teacher-dashboard/TeacherOverview.jsx";
@@ -23,7 +23,6 @@ import ManageCourseContent from "./page/teacher-dashboard/ManageCourseContent.js
 import EnrolledStudents from "./page/teacher-dashboard/EnrolledStudents.jsx";
 import TeacherEarnings from "./page/teacher-dashboard/TeacherEarnings.jsx";
 import TeacherProfile from "./page/teacher-dashboard/TeacherProfile.jsx";
-
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 
@@ -94,6 +93,7 @@ function App() {
             <Route path="students" element={<EnrolledStudents />} />
             <Route path="earnings" element={<TeacherEarnings />} />
             <Route path="profile" element={<TeacherProfile />} />
+            <Route path="teacher-attendance" element={<TeacherAttendance />} />
           </Route>
         </Route>
       </Routes>

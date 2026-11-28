@@ -7,7 +7,6 @@ const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // লোকাল স্টোরেজ থেকে অ্যাডমিনের তথ্য নেওয়া
   const storedUser = (() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || {};
@@ -19,7 +18,7 @@ const AdminLayout = () => {
   const adminName = storedUser?.name || storedUser?.username || "Super Admin";
   const adminEmail = storedUser?.email || "admin@learnnext.com";
 
-  // All Teachers ড্রপডাউন সাব-মেনু
+  // All Teachers ড্রপডাউন সাব-মেনু (Teacher Attendance যোগ করা হয়েছে)
   const teacherSubMenus = [
     {
       name: "Pending Teachers",
@@ -36,16 +35,19 @@ const AdminLayout = () => {
       path: "/dashboard/rejected-teachers",
       dotColor: "bg-rose-400",
     },
+    {
+      name: "Teacher Attendance",
+      path: "/dashboard/teacher-attendance",
+      dotColor: "bg-violet-400",
+    },
   ];
 
-  // টিচার সাব-মেনুর কোনো পেজে থাকলে ড্রপডাউন অটো-ওপেন রাখা
   useEffect(() => {
     if (teacherSubMenus.some((item) => item.path === location.pathname)) {
       setTeachersMenuOpen(true);
     }
   }, [location.pathname]);
 
-  // টপবারের জন্য ডাইনামিক পেজ টাইটেল
   const getCurrentPageTitle = () => {
     if (location.pathname === "/dashboard") return "Dashboard Overview";
     if (location.pathname === "/dashboard/students") return "Students Directory";
@@ -62,7 +64,6 @@ const AdminLayout = () => {
     (item) => item.path === location.pathname
   );
 
-  // Logout Function
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("accessToken");
@@ -86,7 +87,6 @@ const AdminLayout = () => {
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Top Brand & Navigation Area */}
         <div className="flex flex-1 flex-col overflow-y-auto">
           {/* Brand Logo */}
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-6">
@@ -267,7 +267,7 @@ const AdminLayout = () => {
               )}
             </Link>
 
-            {/* 4. Courses Menu (নতুন যুক্ত করা হলো) */}
+            {/* 4. Courses Menu */}
             <Link
               to="/dashboard/courses"
               onClick={() => setSidebarOpen(false)}
@@ -343,7 +343,6 @@ const AdminLayout = () => {
             </div>
           </div>
 
-          {/* Right Status, Profile & Header Logout Button */}
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 md:inline-flex">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
@@ -364,7 +363,6 @@ const AdminLayout = () => {
 
             <div className="h-6 w-[1px] bg-slate-200"></div>
 
-            {/* Header Logout Button */}
             <button
               type="button"
               onClick={handleLogout}
