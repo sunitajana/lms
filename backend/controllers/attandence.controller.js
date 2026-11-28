@@ -6,9 +6,10 @@ export async function attandanceTeacherMarkin(req, res) {
     try {
         const teacher = req.user._id;
         const date = ISTDate();
+        const time = ISTTime();
 
-        if (!date) {
-            return res.status(400).json({ message: "ISTDate function kono date return korche na!" });
+        if (!date || !time) {
+            return res.status(400).json({ message: "ISTDate ba ISTTime kaj korche na!" });
         }
 
         const existingAttandance = await Attandence.findOne({ teacher, date });
@@ -23,7 +24,7 @@ export async function attandanceTeacherMarkin(req, res) {
             teacher,
             date,
             status: "present",
-            markin: new Date().toISOString()
+            markin: time // Database-e direct Indian Time string save hobe (e.g. "10:43:01 am")
         });
 
         return res.status(201).json({
@@ -31,7 +32,7 @@ export async function attandanceTeacherMarkin(req, res) {
             attandance: {
                 date,
                 status: "present",
-                markin: ISTTime()
+                markin: time
             }
         });
     } catch (error) {
@@ -47,9 +48,10 @@ export async function attandanceTeacherMarkout(req, res) {
     try {
         const teacher = req.user._id;
         const date = ISTDate();
+        const time = ISTTime();
 
-        if (!date) {
-            return res.status(400).json({ message: "ISTDate function kono date return korche na!" });
+        if (!date || !time) {
+            return res.status(400).json({ message: "ISTDate ba ISTTime kaj korche na!" });
         }
 
         const existingAttandance = await Attandence.findOne({ teacher, date });
@@ -67,16 +69,17 @@ export async function attandanceTeacherMarkout(req, res) {
             });
         }
 
-        // Milliseconds, Seconds, Minutes, Hours sob ber kora holo
+        // Mongoose-er createdAt timestamp (exact MarkIn time) theke duration hours ber kora holo
         const markoutNow = new Date();
-        const ms = markoutNow - new Date(existingAttandance.markin);
+        const ms = markoutNow - new Date(existingAttandance.createdAt);
 
+        const totalHours = Number((ms / (1000 * 60 * 60)).toFixed(2));
         const seconds = Math.floor((ms / 1000) % 60);
         const minutes = Math.floor((ms / (1000 * 60)) % 60);
         const hours = Math.floor(ms / (1000 * 60 * 60));
 
-        existingAttandance.markout = markoutNow.toISOString();
-        existingAttandance.totalduration = ms; // Database-e milliseconds save hobe
+        existingAttandance.markout = time; // Database-e direct Indian Time string save hobe
+        existingAttandance.totalduration = totalHours;
         await existingAttandance.save();
 
         return res.status(200).json({
@@ -84,9 +87,9 @@ export async function attandanceTeacherMarkout(req, res) {
             attandance: {
                 date,
                 status: existingAttandance.status,
-                markin: new Date(existingAttandance.markin).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }),
-                markout: ISTTime(),
-                totaldurationMs: ms,
+                markin: existingAttandance.markin,
+                markout: time,
+                totalduration: totalHours,
                 activeTime: `${hours} hr ${minutes} min ${seconds} sec`
             }
         });

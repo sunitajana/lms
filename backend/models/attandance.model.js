@@ -19,8 +19,8 @@ const attandanceSchema = new mongoose.Schema({
         default: null
     },
     totalduration: {
-        type: String,
-        default: null
+        type: Number,
+        default: 0
     },
     status: {
         type: String,
