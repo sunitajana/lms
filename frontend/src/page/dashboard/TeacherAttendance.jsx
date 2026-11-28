@@ -696,4 +696,4 @@ const TeacherAttendance = () => {
   );
 };
 
-export default TeacherAttendance;
+export default TeacherAttendance;  
