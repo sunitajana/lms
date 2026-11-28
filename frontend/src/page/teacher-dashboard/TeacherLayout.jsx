@@ -7,7 +7,6 @@ const TeacherLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // লোকাল স্টোরেজ থেকে টিচারের তথ্য নেওয়া
   const storedUser = (() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || {};
@@ -19,7 +18,6 @@ const TeacherLayout = () => {
   const teacherName = storedUser?.name || storedUser?.username || "Instructor";
   const teacherEmail = storedUser?.email || "teacher@learnnext.com";
 
-  // Courses ড্রপডাউন সাব-মেনু
   const courseSubMenus = [
     {
       name: "My Courses",
@@ -39,9 +37,9 @@ const TeacherLayout = () => {
     }
   }, [location.pathname]);
 
-  // টপবারের জন্য ডাইনামিক পেজ টাইটেল
   const getCurrentPageTitle = () => {
     if (location.pathname === "/teacher-dashboard") return "Instructor Overview";
+    if (location.pathname === "/teacher-dashboard/attendance") return "Daily Attendance";
     if (location.pathname === "/teacher-dashboard/students") return "Enrolled Students";
     if (location.pathname === "/teacher-dashboard/earnings") return "Earnings & Payouts";
     if (location.pathname === "/teacher-dashboard/profile") return "Instructor Profile";
@@ -52,6 +50,7 @@ const TeacherLayout = () => {
   };
 
   const isOverviewActive = location.pathname === "/teacher-dashboard";
+  const isAttendanceActive = location.pathname === "/teacher-dashboard/attendance";
   const isStudentsActive = location.pathname === "/teacher-dashboard/students";
   const isEarningsActive = location.pathname === "/teacher-dashboard/earnings";
   const isProfileActive = location.pathname === "/teacher-dashboard/profile";
@@ -59,7 +58,6 @@ const TeacherLayout = () => {
     courseSubMenus.some((item) => item.path === location.pathname) ||
     location.pathname.includes("/content");
 
-  // Logout Function
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("accessToken");
@@ -77,13 +75,12 @@ const TeacherLayout = () => {
         />
       )}
 
-      {/* Left Dark Gradient Sidebar (AdminLayout Exact Match) */}
+      {/* Left Dark Gradient Sidebar */}
       <aside
         className={`sunitajana_teacher_sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col justify-between border-r border-slate-800/80 bg-gradient-to-b from-[#0B1120] via-[#0F172A] to-[#090D16] text-white shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Top Brand & Navigation Area */}
         <div className="flex flex-1 flex-col overflow-y-auto">
           {/* Brand Logo */}
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-6">
@@ -114,7 +111,6 @@ const TeacherLayout = () => {
             </button>
           </div>
 
-          {/* Section Heading */}
           <div className="px-6 pt-6 pb-2.5">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
               Teaching Workspace
@@ -151,12 +147,41 @@ const TeacherLayout = () => {
                 </svg>
                 <span>Dashboard</span>
               </div>
-              {isOverviewActive && (
-                <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>
-              )}
+              {isOverviewActive && <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>}
             </Link>
 
-            {/* 2. Courses (Dropdown Menu) */}
+            {/* 2. Attendance Menu (নতুন যুক্ত করা হলো) */}
+            <Link
+              to="/teacher-dashboard/attendance"
+              onClick={() => setSidebarOpen(false)}
+              className={`group relative flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+                isAttendanceActive
+                  ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/25 ring-1 ring-white/15"
+                  : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+              }`}
+            >
+              <div className="flex items-center gap-3.5">
+                <svg
+                  className={`h-5 w-5 transition-colors ${
+                    isAttendanceActive ? "text-white" : "text-slate-500 group-hover:text-violet-400"
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <span>Attendance</span>
+              </div>
+              {isAttendanceActive && <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>}
+            </Link>
+
+            {/* 3. Courses (Dropdown Menu) */}
             <div className="space-y-1">
               <button
                 type="button"
@@ -201,7 +226,6 @@ const TeacherLayout = () => {
                 </svg>
               </button>
 
-              {/* Courses Sub-menu Items */}
               {coursesMenuOpen && (
                 <div className="ml-5 space-y-1 border-l border-slate-800 pl-3 pt-1">
                   {courseSubMenus.map((sub) => {
@@ -230,7 +254,7 @@ const TeacherLayout = () => {
               )}
             </div>
 
-            {/* 3. Enrolled Students */}
+            {/* 4. Enrolled Students */}
             <Link
               to="/teacher-dashboard/students"
               onClick={() => setSidebarOpen(false)}
@@ -259,12 +283,10 @@ const TeacherLayout = () => {
                 </svg>
                 <span>My Students</span>
               </div>
-              {isStudentsActive && (
-                <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>
-              )}
+              {isStudentsActive && <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>}
             </Link>
 
-            {/* 4. Earnings & Revenue */}
+            {/* 5. Earnings & Revenue */}
             <Link
               to="/teacher-dashboard/earnings"
               onClick={() => setSidebarOpen(false)}
@@ -292,12 +314,10 @@ const TeacherLayout = () => {
                 </svg>
                 <span>Earnings</span>
               </div>
-              {isEarningsActive && (
-                <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>
-              )}
+              {isEarningsActive && <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>}
             </Link>
 
-            {/* 5. Profile Settings */}
+            {/* 6. Profile Settings */}
             <Link
               to="/teacher-dashboard/profile"
               onClick={() => setSidebarOpen(false)}
@@ -325,9 +345,7 @@ const TeacherLayout = () => {
                 </svg>
                 <span>Profile</span>
               </div>
-              {isProfileActive && (
-                <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>
-              )}
+              {isProfileActive && <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>}
             </Link>
           </nav>
         </div>
@@ -349,7 +367,6 @@ const TeacherLayout = () => {
 
       {/* Right Content Column */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Sticky Glass Topbar */}
         <header className="sunitajana_teacher_topbar sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 sm:px-6 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <button
@@ -373,7 +390,6 @@ const TeacherLayout = () => {
             </div>
           </div>
 
-          {/* Right Status, Profile & Header Logout Button */}
           <div className="flex items-center gap-3">
             <Link
               to="/"
@@ -397,7 +413,6 @@ const TeacherLayout = () => {
 
             <div className="h-6 w-[1px] bg-slate-200"></div>
 
-            {/* Header Logout Button */}
             <button
               type="button"
               onClick={handleLogout}
@@ -416,7 +431,6 @@ const TeacherLayout = () => {
           </div>
         </header>
 
-        {/* Independent Scrollable Page Content */}
         <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
@@ -424,5 +438,5 @@ const TeacherLayout = () => {
     </div>
   );
 };
- 
+
 export default TeacherLayout;
