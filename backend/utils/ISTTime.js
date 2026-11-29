@@ -1,5 +1,5 @@
 export const ISTDate = () => {
-    const currentTime = new Date();
+    const currentTime = new Time();
     const showTime = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
         year: "numeric",
@@ -11,5 +11,4 @@ export const ISTDate = () => {
     showTime.forEach((data)=>{
         dateTime[data.type]=data.value;
     })
-    return `${dateTime.year}-${dateTime.month}-${dateTime.day}`;
 };
