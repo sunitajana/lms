@@ -1,6 +1,6 @@
 export const ISTDate = () => {
     const currentTime = new Date();
-    const showTime = new Intl.DateTimeFormat("en-CA", {
+    const showTime = new Intl.DateTimeFormat("en-IN", {
         timeZone: "Asia/Kolkata",
         year: "numeric",
         month: "2-digit",
