@@ -1,5 +1,6 @@
 import Attandence from "../models/attandance.model.js";
 import { ISTDate } from "../utils/ISTDate.js";
+import { ISTTime } from "../utils/ISTTime.js";
 
 export async function attandanceTeacher(req, res) {
     try {
@@ -18,7 +19,9 @@ export async function attandanceTeacher(req, res) {
 
         return res.status(201).json({
             message: "attandance successfully",
-            attandance
+            attandance:{
+                markin:ISTTime()
+            }
         });
     } catch (error) {
         console.error("Attendance Error:", error);
