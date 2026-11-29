@@ -5,7 +5,7 @@ export async function attandanceTeacher(req, res) {
     try {
         const teacher = req.user._id;
         const date = ISTDate();
-        const existingAttandance = await Attandence.findOne({ teacher, date });
+        const existingAttandance = await Attandence.findOne({ teacher, date })
         if (!existingAttandance) {
             return res.status(200).json({ message: "Teacher Already MarkIn Today" });
         }
