@@ -11,12 +11,11 @@ export async function attandanceTeacherMarkin(req, res) {
             return res.status(400).json({ message: "ISTDate function kono date return korche na!" });
         }
 
-        // Sudhu teacher ar date diye check korte hobe (time diye noy)
         const existingAttandance = await Attandence.findOne({ teacher, date });
         if (existingAttandance) {
-            return res.status(200).json({ 
+            return res.status(200).json({
                 message: "Teacher Already MarkIn Today",
-                existingAttandance 
+                existingAttandance
             });
         }
 
@@ -24,7 +23,7 @@ export async function attandanceTeacherMarkin(req, res) {
             teacher,
             date,
             status: "present",
-            markin: new Date()
+            markin: new Date().toISOString()
         });
 
         return res.status(201).json({
@@ -55,23 +54,25 @@ export async function attandanceTeacherMarkout(req, res) {
 
         const existingAttandance = await Attandence.findOne({ teacher, date });
 
-        // 1. Jodi teacher ajke MarkIn na kore thake
         if (!existingAttandance) {
-            return res.status(404).json({ 
-                message: "Teacher has not marked in today" 
+            return res.status(404).json({
+                message: "Teacher has not marked in today"
             });
         }
 
-        // 2. Jodi agei MarkOut kora thake (sudhu markout field check korbe)
         if (existingAttandance.markout) {
-            return res.status(200).json({ 
+            return res.status(200).json({
                 message: "Teacher Already MarkOut Today",
-                existingAttandance 
+                existingAttandance
             });
         }
 
-        // 3. Notun create na kore purono document-ei markout update koro
-        existingAttandance.markout = new Date();
+        // Direct milliseconds ber korar logic
+        const markoutNow = new Date();
+        const totalMilliseconds = markoutNow - new Date(existingAttandance.markin);
+
+        existingAttandance.markout = markoutNow.toISOString();
+        existingAttandance.totalduration = totalMilliseconds;
         await existingAttandance.save();
 
         return res.status(200).json({
@@ -79,8 +80,9 @@ export async function attandanceTeacherMarkout(req, res) {
             attandance: {
                 date,
                 status: existingAttandance.status,
-                markin: existingAttandance.markin,
-                markout: ISTTime()
+                markin: new Date(existingAttandance.markin).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }),
+                markout: ISTTime(),
+                totalduration: totalMilliseconds // Direct milliseconds save ar show hobe
             }
         });
     } catch (error) {
