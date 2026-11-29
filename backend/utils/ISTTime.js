@@ -1,5 +1,5 @@
 export const ISTDate = () => {
-    const currentTime = new Time();
+    const currentTime = new Date();
     const showTime = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
     }).formatToParts(currentTime);
