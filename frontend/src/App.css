@@ -49,7 +49,7 @@ button {
 }
 
 .learnnext {
-  overflow: hidden;
+  overflow-x: clip;
   background: white;
 }
 
