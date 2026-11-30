@@ -20,10 +20,12 @@ const PendingTeacher = () => {
     };
   };
 
-  // টিচারের সাইন-আপের ইমেজ বের করার হেল্পার
+  // টিচারের সাইন-আপের ইমেজ বের করার স্মার্ট হেল্পার
   const getTeacherImage = (teacher) => {
-    if (!teacher) return null;
-    const img =
+    if (!teacher || typeof teacher !== "object") return null;
+
+    // ১. সরাসরি পরিচিত ফিল্ডগুলো চেক করা
+    const directImg =
       teacher.profilePic ||
       teacher.profileImage ||
       teacher.avatar ||
@@ -31,13 +33,41 @@ const PendingTeacher = () => {
       teacher.photo ||
       teacher.photoUrl ||
       teacher.picture ||
-      teacher.img;
+      teacher.img ||
+      teacher.teacherImage ||
+      teacher.userImage ||
+      teacher.profile_pic;
 
-    if (!img) return null;
-    if (typeof img === "object" && img.url) return img.url;
-    if (typeof img === "string" && img.trim() !== "") {
-      return img.startsWith("/") ? `https://lms-d6s3.onrender.com${img}` : img;
+    if (directImg) {
+      if (typeof directImg === "object" && directImg.url) return directImg.url;
+      if (typeof directImg === "string" && directImg.trim() !== "") {
+        return directImg.startsWith("/") ? `https://lms-d6s3.onrender.com${directImg}` : directImg;
+      }
     }
+
+    // ২. অবজেক্টের অন্য কোনো কী-তে image/photo/avatar/pic থাকলে বা ভ্যালুতে http/ik.imagekit/data:image থাকলে খুঁজে বের করা
+    for (const key of Object.keys(teacher)) {
+      const val = teacher[key];
+      if (!val) continue;
+
+      if (typeof val === "object" && typeof val.url === "string" && val.url.trim() !== "") {
+        return val.url;
+      }
+
+      if (typeof val === "string") {
+        const trimmed = val.trim();
+        if (
+          /(image|photo|avatar|pic|dp|profile)/i.test(key) ||
+          trimmed.startsWith("http") ||
+          trimmed.startsWith("data:image")
+        ) {
+          if (trimmed !== "") {
+            return trimmed.startsWith("/") ? `https://lms-d6s3.onrender.com${trimmed}` : trimmed;
+          }
+        }
+      }
+    }
+
     return null;
   };
 
@@ -48,6 +78,8 @@ const PendingTeacher = () => {
       setErrorMsg("");
 
       const response = await axios.get(`${BASE_URL}/getAllTeacher`, getAuthConfig());
+      console.log("Pending Teachers Raw Response:", response.data);
+
       const allTeachers =
         response.data.teacher ||
         response.data.teachers ||
@@ -126,7 +158,7 @@ const PendingTeacher = () => {
   return (
     <div className="sunita_pending_teachers min-h-screen bg-gradient-to-br from-amber-50/40 via-slate-50 to-indigo-50/50 p-4 sm:p-6 lg:p-8 text-slate-900">
       <div className="mx-auto max-w-7xl space-y-6">
-        {/* Top Header Card (Compact Heading & Side-by-Side Buttons) */}
+        {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-amber-200/60 bg-white/90 p-5 shadow-sm shadow-amber-950/5 backdrop-blur-md md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -146,7 +178,6 @@ const PendingTeacher = () => {
             </p>
           </div>
 
-          {/* Side-by-Side Badge & Refresh Button */}
           <div className="flex shrink-0 flex-row items-center gap-2.5">
             <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2">
               <span className="text-xs font-semibold text-amber-800">Awaiting Review:</span>
@@ -532,4 +563,4 @@ const PendingTeacher = () => {
   );
 };
 
-export default PendingTeacher; 
+export default PendingTeacher;
