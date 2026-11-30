@@ -9,10 +9,10 @@ const attandanceSchema = new mongoose.Schema({
         require:true
     },markin:{
         type:Date,
-        require:true
+        default:null
     },markout:{
         type:Date,
-        require:true
+         default:null
     },totalduration:{
         type:Number, 
     }, status: {

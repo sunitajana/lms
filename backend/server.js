@@ -1,3 +1,5 @@
+import dns from "node:dns";
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -8,9 +10,11 @@ import routerImage from "./routes/image.routes.js";
 import adminRouter from "./routes/admin.routes.js";
 import paymentRoutes from "./routes/payment.routes.js"; // hyphen (-) thik kora hoyeche
 import CreateCourse from "./routes/course.routes.js"
-import { ISTDate } from "./utils/ISTDate.js";
+// import { ISTDate } from "./utils/ISTDate.js";
+import attandanceRouter from "./routes/attandance.routes.js"
 const app = express();
-
+//server ta tik vabe run korar jono
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 // server.js
 app.use(cors({
   origin: ["http://localhost:5173", "https://lms-sepia-kappa-62.vercel.app"],
@@ -27,7 +31,9 @@ app.use("/image", routerImage);
 app.use("/api/admin", adminRouter);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/course", CreateCourse);
-ISTDate();
+app.use("/api/teacher", attandanceRouter);
+
+// ISTDate();
 const PORT = 5000;
 
 app.listen(PORT, () => {
