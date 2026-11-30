@@ -15,6 +15,9 @@ export default function Navbar() {
   const searchContainerRef = useRef(null);
   const navigate = useNavigate();
 
+  // জনপ্রিয় সার্চ সাজেশন
+  const quickTags = ["Web Development", "React", "Python", "UI/UX", "Data Science"];
+
   const closeModal = () => {
     setActiveModal(null);
     setSelectedRole(null);
@@ -46,21 +49,18 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Search Icon এ ক্লিক করলে ইনপুট ওপেন ও অটো-ফোকাস হবে
-  const handleSearchToggle = () => {
-    const existingPageSearch = document.getElementById("course-search");
-    if (existingPageSearch) {
-      existingPageSearch.scrollIntoView({ behavior: "smooth", block: "center" });
-      existingPageSearch.focus();
-      return;
-    }
-
+  // Search Icon ক্লিক করলে সবসময় Interactive Search Box ওপেন/ক্লোজ হবে
+  const handleSearchToggle = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     setSearchOpen((prev) => {
-      const nextState = !prev;
-      if (nextState) {
-        setTimeout(() => searchInputRef.current?.focus(), 60);
+      const next = !prev;
+      if (next) {
+        setTimeout(() => {
+          searchInputRef.current?.focus();
+        }, 50);
       }
-      return nextState;
+      return next;
     });
   };
 
@@ -68,9 +68,18 @@ export default function Navbar() {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      searchInputRef.current?.focus();
+      return;
+    }
     setSearchOpen(false);
     navigate(`/courses?search=${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleQuickTagClick = (tag) => {
+    setSearchQuery(tag);
+    setSearchOpen(false);
+    navigate(`/courses?search=${encodeURIComponent(tag)}`);
   };
 
   // Logout Function
@@ -148,19 +157,28 @@ export default function Navbar() {
   const currentCards = activeModal === "signup" ? signupCards : loginCards;
 
   return (
-    <>
-      {/* Scoped Sticky Navbar, Search & Modal Styles */}
+    <div className="learnnext">
       <style>{`
-        .sunitajana_sticky_navbar {
-          position: sticky !important;
-          top: 0;
-          z-index: 1000;
-          background: rgba(255, 255, 255, 0.92) !important;
+        /* 100% Guaranteed Fixed/Sticky Navbar */
+        .sunitajana_fixed_navbar {
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          right: 0 !important;
+          width: 100% !important;
+          z-index: 9000 !important;
+          background: rgba(255, 255, 255, 0.95) !important;
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
-          border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-          box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-          transition: all 0.25s ease;
+          border-bottom: 1px solid #e2e8f0;
+          box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+          box-sizing: border-box;
+        }
+
+        /* Navbar এর নিচের কন্টেন্ট যাতে ঢাকা না পড়ে তার জন্য স্পেসার */
+        .sunitajana_navbar_spacer {
+          height: 78px;
+          width: 100%;
         }
 
         /* Interactive Search Wrapper */
@@ -173,9 +191,9 @@ export default function Navbar() {
           width: 40px;
           height: 40px;
           border-radius: 50%;
-          border: 1.5px solid #e2e8f0;
+          border: 1.5px solid #cbd5e1;
           background: #f8fafc;
-          color: #334155;
+          color: #1e293b;
           font-size: 19px;
           display: flex;
           align-items: center;
@@ -185,54 +203,88 @@ export default function Navbar() {
         }
         .sunitajana_search_btn:hover,
         .sunitajana_search_btn.active {
-          background: #7c3aed;
-          color: #ffffff;
-          border-color: #7c3aed;
-          transform: scale(1.05);
-          box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+          background: #7c3aed !important;
+          color: #ffffff !important;
+          border-color: #7c3aed !important;
+          transform: scale(1.06);
+          box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3);
         }
+
+        /* Dropdown Search Box */
         .sunitajana_search_popover {
           position: absolute;
-          top: calc(100% + 12px);
-          right: 0;
-          width: 320px;
+          top: calc(100% + 14px);
+          right: -20px;
+          width: 340px;
           background: #ffffff;
           border: 1.5px solid #e2e8f0;
-          border-radius: 14px;
-          padding: 8px;
-          box-shadow: 0 18px 36px -8px rgba(15, 23, 42, 0.18);
+          border-radius: 16px;
+          padding: 12px;
+          box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+          z-index: 9500;
+          animation: sunitajanaSearchSlide 0.2s ease-out;
+        }
+        .sunitajana_search_form {
           display: flex;
           align-items: center;
           gap: 6px;
-          z-index: 1100;
-          animation: sunitajanaSearchSlide 0.2s ease-out;
+          background: #f8fafc;
+          border: 1.5px solid #cbd5e1;
+          border-radius: 12px;
+          padding: 4px 6px 4px 10px;
+          transition: border-color 0.2s ease;
+        }
+        .sunitajana_search_form:focus-within {
+          border-color: #7c3aed;
+          background: #ffffff;
         }
         .sunitajana_search_input {
           flex: 1;
           border: none;
           outline: none;
-          padding: 8px 10px;
+          padding: 7px 4px;
           font-size: 14px;
           color: #0f172a;
           background: transparent;
-        }
-        .sunitajana_search_input::placeholder {
-          color: #94a3b8;
+          width: 100%;
         }
         .sunitajana_search_submit {
           padding: 8px 14px;
-          border-radius: 10px;
+          border-radius: 9px;
           border: none;
-          background: linear-gradient(135deg, #7c3aed, #6d28d9);
+          background: #7c3aed;
           color: #ffffff;
           font-size: 13px;
           font-weight: 600;
           cursor: pointer;
-          transition: opacity 0.2s ease, transform 0.15s ease;
+          white-space: nowrap;
+          transition: background 0.2s ease;
         }
         .sunitajana_search_submit:hover {
-          opacity: 0.92;
-          transform: translateY(-1px);
+          background: #6d28d9;
+        }
+        .sunitajana_quick_tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 10px;
+          padding-top: 8px;
+          border-top: 1px solid #f1f5f9;
+        }
+        .sunitajana_tag_chip {
+          font-size: 11.5px;
+          padding: 4px 10px;
+          border-radius: 20px;
+          border: 1px solid #e2e8f0;
+          background: #f8fafc;
+          color: #475569;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+        .sunitajana_tag_chip:hover {
+          background: #f5f3ff;
+          color: #7c3aed;
+          border-color: #c4b5fd;
         }
 
         /* Modal Styles */
@@ -294,8 +346,8 @@ export default function Navbar() {
         }
       `}</style>
 
-      {/* STICKY NAVBAR */}
-      <header className="navbar sunitajana_sticky_navbar">
+      {/* NAVBAR */}
+      <header className="navbar sunitajana_fixed_navbar">
         <Link to="/" className="brand" style={{ textDecoration: "none" }}>
           <div className="brand-icon">🎓</div>
 
@@ -316,7 +368,7 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          {/* Interactive Search Button & Dropdown Box */}
+          {/* Interactive Search Button & Dropdown */}
           <div className="sunitajana_search_wrapper" ref={searchContainerRef}>
             <button
               type="button"
@@ -331,40 +383,54 @@ export default function Navbar() {
             </button>
 
             {searchOpen && (
-              <form
-                onSubmit={handleSearchSubmit}
-                className="sunitajana_search_popover"
-              >
-                <span style={{ paddingLeft: "6px", fontSize: "15px" }}>🔍</span>
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  className="sunitajana_search_input"
-                  placeholder="Search courses, topics..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    style={{
-                      border: "none",
-                      background: "transparent",
-                      color: "#94a3b8",
-                      cursor: "pointer",
-                      fontSize: "14px",
-                      padding: "0 4px",
-                    }}
-                    aria-label="Clear search"
-                  >
-                    ✕
+              <div className="sunitajana_search_popover">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="sunitajana_search_form"
+                >
+                  <span style={{ fontSize: "15px" }}>🔍</span>
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    className="sunitajana_search_input"
+                    placeholder="Search courses, topics..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: "#94a3b8",
+                        cursor: "pointer",
+                        fontSize: "14px",
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                  <button type="submit" className="sunitajana_search_submit">
+                    Search
                   </button>
-                )}
-                <button type="submit" className="sunitajana_search_submit">
-                  Search
-                </button>
-              </form>
+                </form>
+
+                {/* Quick Search Tags */}
+                <div className="sunitajana_quick_tags">
+                  {quickTags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      className="sunitajana_tag_chip"
+                      onClick={() => handleQuickTagClick(tag)}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
 
@@ -458,6 +524,9 @@ export default function Navbar() {
           )}
         </div>
       </header>
+
+      {/* নিচের পেজের কন্টেন্ট যাতে Navbar এর নিচে না চাপা পড়ে */}
+      <div className="sunitajana_navbar_spacer" />
 
       {/* LOGIN & SIGNUP MODAL */}
       {activeModal && (
@@ -636,6 +705,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
