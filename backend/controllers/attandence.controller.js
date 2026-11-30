@@ -12,7 +12,7 @@ export async function attandanceTeacher(req, res) {
         const attandance = await Attandence.create({
             teacher,
             date,
-            status: "present",
+            status: "present",  
             markin: new Date()
         });
 
