@@ -20,6 +20,27 @@ const PendingTeacher = () => {
     };
   };
 
+  // টিচারের সাইন-আপের ইমেজ বের করার হেল্পার
+  const getTeacherImage = (teacher) => {
+    if (!teacher) return null;
+    const img =
+      teacher.profilePic ||
+      teacher.profileImage ||
+      teacher.avatar ||
+      teacher.image ||
+      teacher.photo ||
+      teacher.photoUrl ||
+      teacher.picture ||
+      teacher.img;
+
+    if (!img) return null;
+    if (typeof img === "object" && img.url) return img.url;
+    if (typeof img === "string" && img.trim() !== "") {
+      return img.startsWith("/") ? `https://lms-d6s3.onrender.com${img}` : img;
+    }
+    return null;
+  };
+
   // ডেটাবেস থেকে সব পেন্ডিং টিচার ফেচ করার ফাংশন
   const fetchPendingTeachers = async () => {
     try {
@@ -263,6 +284,7 @@ const PendingTeacher = () => {
                       .join("")
                       .toUpperCase()
                       .slice(0, 2);
+                    const teacherImg = getTeacherImage(teacher);
                     const isProcessing = processingId === teacher._id;
 
                     return (
@@ -278,11 +300,21 @@ const PendingTeacher = () => {
                           <div className="flex items-center gap-3.5">
                             <div
                               onClick={() => setSelectedTeacher(teacher)}
-                              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br ${getAvatarGradient(
+                              className={`relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-gradient-to-br ${getAvatarGradient(
                                 idx
                               )} text-xs font-extrabold text-white shadow-sm ring-2 ring-white`}
                             >
-                              {initials || "T"}
+                              <span>{initials || "T"}</span>
+                              {teacherImg && (
+                                <img
+                                  src={teacherImg}
+                                  alt={displayName}
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                  className="absolute inset-0 h-full w-full object-cover"
+                                />
+                              )}
                             </div>
                             <div>
                               <button
@@ -413,10 +445,22 @@ const PendingTeacher = () => {
                 </div>
 
                 <div className="mt-5 flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-lg font-extrabold text-orange-600 shadow-md">
-                    {(selectedTeacher.name || selectedTeacher.fullName || "T")
-                      .slice(0, 2)
-                      .toUpperCase()}
+                  <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white text-lg font-extrabold text-orange-600 shadow-md">
+                    <span>
+                      {(selectedTeacher.name || selectedTeacher.fullName || "T")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </span>
+                    {getTeacherImage(selectedTeacher) && (
+                      <img
+                        src={getTeacherImage(selectedTeacher)}
+                        alt={selectedTeacher.name || "Applicant"}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    )}
                   </div>
                   <div>
                     <h3 className="text-lg font-extrabold">
