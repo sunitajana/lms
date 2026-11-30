@@ -532,4 +532,4 @@ const PendingTeacher = () => {
   );
 };
 
-export default PendingTeacher;
+export default PendingTeacher; 
