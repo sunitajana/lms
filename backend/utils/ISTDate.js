@@ -7,4 +7,4 @@ export const ISTDate=()=>{
         day:"2-digit",
     }).formatToParts(currentTime); 
 console.log(showTime);
-} ;
+};
