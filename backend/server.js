@@ -8,6 +8,7 @@ import routerImage from "./routes/image.routes.js";
 import adminRouter from "./routes/admin.routes.js";
 import paymentRoutes from "./routes/payment.routes.js"; // hyphen (-) thik kora hoyeche
 import CreateCourse from "./routes/course.routes.js"
+import { ISTDate } from "./utils/ISTDate.js";
 const app = express();
 
 // server.js
@@ -26,7 +27,7 @@ app.use("/image", routerImage);
 app.use("/api/admin", adminRouter);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/course", CreateCourse);
-
+ISTDate();
 const PORT = 5000;
 
 app.listen(PORT, () => {
