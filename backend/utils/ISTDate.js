@@ -3,5 +3,7 @@ const ISTDate=()=>{
     const showTime=new Intl.DateTimeFormat("en-IN",{
         timeZone:"Asi/Kolkata",
         year:"numeric",
+        month:"2-digit",
+        day:"2-digit"
     });
 }
