@@ -1,4 +1,4 @@
 const ISTDate=()=>{
-    const currentTime22=new Date();
+    const currentTime=new Date();
     const showTime=new Intl.DateTimeFormat();
 }
