@@ -23,4 +23,4 @@ const attandanceSchema = new mongoose.Schema({
 },{timestamps:true})
 attandanceSchema.index({teacher:1,date:1},{unique:true});
 const Attandence=mongoose.model("Attandence", attandanceSchema);
-export default Attandence;
+export default Attandence; 
