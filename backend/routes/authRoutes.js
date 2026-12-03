@@ -1,5 +1,5 @@
 import express from "express";
-import { studentsignup, teachersignup, login, logout } from "../controllers/authController.js";
+import { studentsignup, teachersignup, login, logout } from "../controllers/auth.controller.js";
 import upload from "../middleware/image.middleware.js";
 import { verifyUser } from "../middleware/auth.middleware.js"; // 1. Notun import
 
