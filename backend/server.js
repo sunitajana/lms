@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { connectDB } from "./config/db.js";
-import authRoutes from "./routes/authRoutes.js";
+import authRoutes from "./routes/auth.routes.js";
 import cookieParser from "cookie-parser";
 import routerImage from "./routes/image.routes.js";
 import adminRouter from "./routes/admin.routes.js";
