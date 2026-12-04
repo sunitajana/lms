@@ -13,7 +13,7 @@ export default function CreateCourse() {
     thumbnail: "",
     isPublished: true,
   });
-  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [thumbnailName, setThumbnailName] = useState("");
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ export default function CreateCourse() {
     });
   };
 
-  // ডিভাইস থেকে ছবি সিলেক্ট ও লাইভ প্রিভিউ দেখানোর হ্যান্ডলার
+  // ডিভাইস থেকে ছবি সিলেক্ট ও Base64 স্ট্রিংয়ে রূপান্তর
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -48,7 +48,7 @@ export default function CreateCourse() {
       return;
     }
 
-    setThumbnailFile(file);
+    setThumbnailName(file.name);
     const reader = new FileReader();
     reader.onloadend = () => {
       setFormData((prev) => ({
@@ -67,40 +67,27 @@ export default function CreateCourse() {
       const token =
         localStorage.getItem("token") || localStorage.getItem("accessToken");
 
-      // ব্যাকএন্ডের আসল ফিল্ডের নাম (catagory, fees, image, status) অনুযায়ী ডেটা তৈরি
-      let payload;
-      if (thumbnailFile) {
-        const fd = new FormData();
-        fd.append("title", formData.title);
-        fd.append("description", formData.description);
-        fd.append("catagory", formData.category);
-        fd.append("category", formData.category);
-        fd.append("level", formData.level);
-        fd.append("fees", Number(formData.price) || 0);
-        fd.append("price", Number(formData.price) || 0);
-        fd.append("image", thumbnailFile);
-        fd.append("thumbnail", thumbnailFile);
-        fd.append("status", formData.isPublished ? "publish" : "draft");
-        payload = fd;
-      } else {
-        payload = {
-          title: formData.title,
-          description: formData.description,
-          catagory: formData.category,
-          category: formData.category,
-          level: formData.level,
-          fees: Number(formData.price) || 0,
-          price: Number(formData.price) || 0,
-          image: formData.thumbnail,
-          status: formData.isPublished ? "publish" : "draft",
-        };
-      }
+      // ব্যাকএন্ডের আসল ফিল্ডের নাম (catagory, fees, image, status) অনুযায়ী JSON পেলোড তৈরি
+      const payload = {
+        title: formData.title,
+        description: formData.description,
+        catagory: formData.category,
+        category: formData.category,
+        level: formData.level,
+        fees: Number(formData.price) || 0,
+        price: Number(formData.price) || 0,
+        image: formData.thumbnail,
+        status: formData.isPublished ? "publish" : "draft",
+      };
 
       const res = await axios.post(
         `${BASE_URL}/course/create-course`,
         payload,
         {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
           withCredentials: true,
         }
       );
@@ -291,13 +278,11 @@ export default function CreateCourse() {
                       </svg>
                     </span>
                     <span className="truncate text-xs sm:text-sm">
-                      {thumbnailFile
-                        ? thumbnailFile.name
-                        : "Click here to choose course thumbnail image"}
+                      {thumbnailName || "Click here to choose course thumbnail image"}
                     </span>
                   </div>
                   <span className="ml-2 shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs">
-                    {thumbnailFile ? "Change" : "Choose Image"}
+                    {thumbnailName ? "Change" : "Choose Image"}
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400">
