@@ -67,8 +67,8 @@ export default function Signup({
       // Role অনুযায়ী সঠিক Endpoint সিলেক্ট করা হলো
       const endpoint =
         role === "teacher"
-          ? "http://localhost:5000/api/teachersignup"
-          : "http://localhost:5000/api/studentsignup";
+          ? "https://lms-d6s3.onrender.com/api/teachersignup"
+          : "https://lms-d6s3.onrender.com/api/studentsignup";
 
       const response = await fetch(endpoint, {
         method: "POST",

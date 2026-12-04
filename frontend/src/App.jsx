@@ -4,12 +4,12 @@ import About from "./page/About.jsx";
 import Login from "./page/Login.jsx";
 import Signup from "./page/Signup.jsx";
 import AllCourses from "./page/AllCourses.jsx";
-
 import AdminLayout from "./page/dashboard/AdminLayout.jsx";
 import AdminDashboard from "./page/dashboard/AdminDashboard.jsx";
 import PendingTeacher from "./page/dashboard/pendingTeacher.jsx";
 import AproveTeacher from "./page/dashboard/aproveTeacher.jsx";
 import RejectTeacher from "./page/dashboard/rejectTeacher.jsx";
+import Student from "./page/dashboard/Student.jsx";
 
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
@@ -51,6 +51,7 @@ function App() {
             <Route path="pending-teachers" element={<PendingTeacher />} />
             <Route path="approved-teachers" element={<AproveTeacher />} />
             <Route path="rejected-teachers" element={<RejectTeacher />} />
+            <Route path="students" element={<Student />} />
           </Route>
         </Route>
       </Routes>
