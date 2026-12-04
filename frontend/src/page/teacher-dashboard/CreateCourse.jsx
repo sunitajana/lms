@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useNavigate, Link } from "react-router-dom";
@@ -13,7 +13,9 @@ export default function CreateCourse() {
     thumbnail: "",
     isPublished: true,
   });
+  const [thumbnailFile, setThumbnailFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
   const BASE_URL = "https://lms-d6s3.onrender.com/api";
@@ -36,6 +38,27 @@ export default function CreateCourse() {
     });
   };
 
+  // ডিভাইস থেকে ছবি সিলেক্ট ও লাইভ প্রিভিউ দেখানোর হ্যান্ডলার
+  const handleImageSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose a valid image file.");
+      return;
+    }
+
+    setThumbnailFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData((prev) => ({
+        ...prev,
+        thumbnail: reader.result,
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -44,18 +67,34 @@ export default function CreateCourse() {
       const token =
         localStorage.getItem("token") || localStorage.getItem("accessToken");
 
-      // ব্যাকএন্ডের আসল ফিল্ডের নাম (catagory, fees, image, status) অনুযায়ী পেলোড তৈরি
-      const payload = {
-        title: formData.title,
-        description: formData.description,
-        catagory: formData.category,
-        category: formData.category,
-        level: formData.level,
-        fees: Number(formData.price) || 0,
-        price: Number(formData.price) || 0,
-        image: formData.thumbnail,
-        status: formData.isPublished ? "publish" : "draft",
-      };
+      // ব্যাকএন্ডের আসল ফিল্ডের নাম (catagory, fees, image, status) অনুযায়ী ডেটা তৈরি
+      let payload;
+      if (thumbnailFile) {
+        const fd = new FormData();
+        fd.append("title", formData.title);
+        fd.append("description", formData.description);
+        fd.append("catagory", formData.category);
+        fd.append("category", formData.category);
+        fd.append("level", formData.level);
+        fd.append("fees", Number(formData.price) || 0);
+        fd.append("price", Number(formData.price) || 0);
+        fd.append("image", thumbnailFile);
+        fd.append("thumbnail", thumbnailFile);
+        fd.append("status", formData.isPublished ? "publish" : "draft");
+        payload = fd;
+      } else {
+        payload = {
+          title: formData.title,
+          description: formData.description,
+          catagory: formData.category,
+          category: formData.category,
+          level: formData.level,
+          fees: Number(formData.price) || 0,
+          price: Number(formData.price) || 0,
+          image: formData.thumbnail,
+          status: formData.isPublished ? "publish" : "draft",
+        };
+      }
 
       const res = await axios.post(
         `${BASE_URL}/course/create-course`,
@@ -68,7 +107,7 @@ export default function CreateCourse() {
 
       toast.success(res.data?.message || "Course created successfully!");
 
-      // ব্যাকএন্ড থেকে আসা newCourse._id দিয়ে সরাসরি লেকচার পেজে নেভিগেট করা
+      // ব্যাকএন্ড থেকে আসা newCourse._id দিয়ে সরাসরি লেকচার পেজে নেভিগেট করা
       const createdId =
         res.data?.newCourse?._id || res.data?.course?._id || res.data?._id;
       if (createdId) {
@@ -219,21 +258,50 @@ export default function CreateCourse() {
                 </div>
               </div>
 
-              {/* Thumbnail Image URL */}
+              {/* Thumbnail Image Picker (Click to Add Image) */}
               <div>
                 <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Thumbnail Image URL (ImageKit)
+                  Thumbnail Image
                 </label>
                 <input
-                  type="url"
-                  name="thumbnail"
-                  placeholder="https://ik.imagekit.io/your_id/course-cover.jpg"
-                  value={formData.thumbnail}
-                  onChange={handleChange}
-                  className="w-full rounded-xl border border-indigo-100 bg-indigo-50/30 px-4 py-3 text-sm font-medium text-slate-800 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-indigo-500/15"
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageSelect}
+                  className="hidden"
                 />
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-indigo-300 bg-indigo-50/30 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50/70"
+                >
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
+                      <svg
+                        className="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                      </svg>
+                    </span>
+                    <span className="truncate text-xs sm:text-sm">
+                      {thumbnailFile
+                        ? thumbnailFile.name
+                        : "Click here to choose course thumbnail image"}
+                    </span>
+                  </div>
+                  <span className="ml-2 shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs">
+                    {thumbnailFile ? "Change" : "Choose Image"}
+                  </span>
+                </div>
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Recommended size: 1280×720px (16:9 ratio) hosted on ImageKit.
+                  Recommended size: 1280×720px (16:9 ratio) • JPG, PNG, or WEBP.
                 </p>
               </div>
 
