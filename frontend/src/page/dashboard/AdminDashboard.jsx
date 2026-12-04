@@ -2,6 +2,78 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
+// ইউজারের প্রোফাইল ইমেজ বা নামের আদ্যক্ষর (Initials) দেখানোর কমন কম্পোনেন্ট
+const UserAvatar = ({
+  user,
+  fallbackText = "U",
+  gradient = "from-indigo-600 to-violet-600",
+  sizeClass = "h-10 w-10 text-xs",
+  roundedClass = "rounded-full",
+  textColorClass = "text-white",
+  onClick,
+}) => {
+  const [imgError, setImgError] = useState(false);
+
+  // MongoDB বা ImageKit থেকে আসা সম্ভাব্য সব ইমেজ ফিল্ড চেক করা হচ্ছে
+  const getImageUrl = (u) => {
+    if (!u) return null;
+    const rawImg =
+      u.profilePic ||
+      u.profileImage ||
+      u.avatar ||
+      u.image ||
+      u.photo ||
+      u.photoUrl ||
+      u.picture ||
+      u.img;
+
+    if (!rawImg) return null;
+
+    // যদি ইমেজটি একটি অবজেক্ট হয় (যেমন ImageKit বা Cloudinary থেকে { url: "..." } আসে)
+    if (typeof rawImg === "object" && rawImg.url) {
+      return rawImg.url;
+    }
+
+    // যদি স্ট্রিং URL হয়
+    if (typeof rawImg === "string" && rawImg.trim() !== "") {
+      // যদি রিলেটিভ পাথ হয় (যেমন "/uploads/abc.jpg"), তবে বেস ডোমেইন যুক্ত করবে
+      if (rawImg.startsWith("/")) {
+        return `https://lms-d6s3.onrender.com${rawImg}`;
+      }
+      return rawImg;
+    }
+
+    return null;
+  };
+
+  const imageUrl = getImageUrl(user);
+
+  // ইউজার পরিবর্তন হলে এরর স্টেট রিসেট করা
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
+
+  return (
+    <div
+      onClick={onClick}
+      className={`relative flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden ${roundedClass} bg-gradient-to-br ${gradient} font-extrabold ${textColorClass} shadow-sm ring-2 ring-white ${
+        onClick ? "cursor-pointer" : ""
+      }`}
+    >
+      {imageUrl && !imgError ? (
+        <img
+          src={imageUrl}
+          alt={user?.name || "User Avatar"}
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span>{fallbackText}</span>
+      )}
+    </div>
+  );
+};
+
 const AdminDashboard = () => {
   // Teachers States
   const [teachers, setTeachers] = useState([]);
@@ -21,7 +93,7 @@ const AdminDashboard = () => {
   const [studentPage, setStudentPage] = useState(1);
   const [studentPerPage, setStudentPerPage] = useState(6);
 
-  // Common Profile Drawer State (Teacher বা Student যে কারো ডিটেইলস দেখার জন্য)
+  // Common Profile Drawer State
   const [selectedUser, setSelectedUser] = useState(null);
 
   const BASE_URL = "https://lms-d6s3.onrender.com/api/admin";
@@ -34,7 +106,6 @@ const AdminDashboard = () => {
     };
   };
 
-  // রেসপন্স থেকে অ্যারে বের করার কমন হেল্পার
   const extractArrayFromResponse = (data) => {
     if (Array.isArray(data)) return data;
     if (data && typeof data === "object") {
@@ -64,7 +135,6 @@ const AdminDashboard = () => {
   };
 
   // ২. ডেটাবেস থেকে স্টুডেন্টদের ডেটা ফেচ করা
-  // নোট: তোমার ব্যাকএন্ডের স্টুডেন্ট রাউট অন্য নামে হলে (যেমন /getAllStudents বা /students) নিচের URL টি বদলে নেবে
   const fetchStudents = async () => {
     try {
       setLoadingStudents(true);
@@ -82,7 +152,6 @@ const AdminDashboard = () => {
     }
   };
 
-  // একসাথে সব ডেটা লোড ও রিফ্রেশ করা
   const syncAllData = () => {
     fetchTeachers();
     fetchStudents();
@@ -159,7 +228,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // ইউজার (Teacher বা Student) ডিলিট কনফার্মেশন
+  // ইউজার ডিলিট কনফার্মেশন
   const confirmAndDelete = async (id, userType, toastId) => {
     toast.dismiss(toastId);
     try {
@@ -212,7 +281,7 @@ const AdminDashboard = () => {
     );
   };
 
-  // CSV এক্সপোর্ট (Teachers + Students)
+  // CSV এক্সপোর্ট
   const handleExportCSV = () => {
     if (teachers.length === 0 && students.length === 0) {
       toast.info("No records to export.");
@@ -249,7 +318,7 @@ const AdminDashboard = () => {
     toast.info("Email copied!", { autoClose: 1400 });
   };
 
-  // স্ট্যাটাস ক্যালকুলেশন (Teachers)
+  // স্ট্যাটাস ক্যালকুলেশন
   const getNormalizedStatus = (t) =>
     (t.status || (t.isApproved ? "Approved" : "Pending")).toLowerCase();
 
@@ -328,7 +397,6 @@ const AdminDashboard = () => {
 
   const isAnyLoading = loadingTeachers || loadingStudents;
 
-  // ৪টি ভাইব্র্যান্ট গ্রেডিয়েন্ট কার্ড
   const gradientCards = [
     {
       title: "Total Instructors",
@@ -722,14 +790,14 @@ const AdminDashboard = () => {
 
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3.5">
-                            <div
+                            {/* টিচারের সাইন-আপের ছবি অথবা আদ্যক্ষর */}
+                            <UserAvatar
+                              user={teacher}
+                              fallbackText={initials || "T"}
+                              gradient={getAvatarGradient(globalIndex)}
+                              sizeClass="h-10 w-10 text-xs"
                               onClick={() => setSelectedUser({ ...teacher, userType: "teacher" })}
-                              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br ${getAvatarGradient(
-                                globalIndex
-                              )} text-xs font-extrabold text-white shadow-sm ring-2 ring-white`}
-                            >
-                              {initials || "T"}
-                            </div>
+                            />
                             <div>
                               <button
                                 onClick={() => setSelectedUser({ ...teacher, userType: "teacher" })}
@@ -1051,14 +1119,14 @@ const AdminDashboard = () => {
 
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3.5">
-                            <div
+                            {/* স্টুডেন্টের সাইন-আপের ছবি অথবা আদ্যক্ষর */}
+                            <UserAvatar
+                              user={student}
+                              fallbackText={initials || "S"}
+                              gradient={getAvatarGradient(globalIndex + 2)}
+                              sizeClass="h-10 w-10 text-xs"
                               onClick={() => setSelectedUser({ ...student, userType: "student" })}
-                              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br ${getAvatarGradient(
-                                globalIndex + 2
-                              )} text-xs font-extrabold text-white shadow-sm ring-2 ring-white`}
-                            >
-                              {initials || "S"}
-                            </div>
+                            />
                             <div>
                               <button
                                 onClick={() => setSelectedUser({ ...student, userType: "student" })}
@@ -1244,11 +1312,17 @@ const AdminDashboard = () => {
                 </div>
 
                 <div className="mt-5 flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-lg font-extrabold text-indigo-700 shadow-md">
-                    {(selectedUser.name || selectedUser.fullName || "U")
+                  {/* ড্রয়ারের ভেতরের প্রোফাইল ছবি */}
+                  <UserAvatar
+                    user={selectedUser}
+                    fallbackText={(selectedUser.name || selectedUser.fullName || "U")
                       .slice(0, 2)
                       .toUpperCase()}
-                  </div>
+                    gradient="from-white to-slate-100"
+                    sizeClass="h-14 w-14 text-lg"
+                    roundedClass="rounded-2xl"
+                    textColorClass="text-indigo-700"
+                  />
                   <div>
                     <h3 className="text-lg font-extrabold">
                       {selectedUser.name ||

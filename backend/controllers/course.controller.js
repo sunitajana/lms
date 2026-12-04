@@ -90,7 +90,7 @@ export async function deleteCourse(req, res) {
 export async function updateCourseStutas(req, res) {
   try {
     const { id } = req.params;
-    const { status } = req.body; // এখানে req.params এর বদলে req.body হবে
+    const { status } = req.body;
 
     if (!status) {
       return res.status(400).json({ message: "Status is required" });
@@ -114,3 +114,4 @@ export async function updateCourseStutas(req, res) {
     return res.status(500).json({ message: error.message });
   }
 }
+
