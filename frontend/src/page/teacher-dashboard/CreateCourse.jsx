@@ -38,7 +38,7 @@ export default function CreateCourse() {
     });
   };
 
-  // ডিভাইস থেকে ছবি সিলেক্ট ও Base64 স্ট্রিংয়ে রূপান্তর
+  // ছবিকে অটো-কম্প্রেস করে ছোট সাইজের Base64 তৈরি করা (যাতে Express 100KB লিমিট ক্রস না করে)
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -49,12 +49,28 @@ export default function CreateCourse() {
     }
 
     setThumbnailName(file.name);
+
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData((prev) => ({
-        ...prev,
-        thumbnail: reader.result,
-      }));
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxWidth = 800; // থাম্বনেইলের জন্য আদর্শ প্রস্থ
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // JPEG ফরম্যাটে 0.7 কোয়ালিটিতে কম্প্রেস করলে সাইজ ~40-60KB এর মধ্যে থাকে
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
+        setFormData((prev) => ({
+          ...prev,
+          thumbnail: compressedBase64,
+        }));
+      };
+      img.src = event.target.result;
     };
     reader.readAsDataURL(file);
   };
@@ -67,7 +83,6 @@ export default function CreateCourse() {
       const token =
         localStorage.getItem("token") || localStorage.getItem("accessToken");
 
-      // ব্যাকএন্ডের আসল ফিল্ডের নাম (catagory, fees, image, status) অনুযায়ী JSON পেলোড তৈরি
       const payload = {
         title: formData.title,
         description: formData.description,
@@ -94,7 +109,6 @@ export default function CreateCourse() {
 
       toast.success(res.data?.message || "Course created successfully!");
 
-      // ব্যাকএন্ড থেকে আসা newCourse._id দিয়ে সরাসরি লেকচার পেজে নেভিগেট করা
       const createdId =
         res.data?.newCourse?._id || res.data?.course?._id || res.data?._id;
       if (createdId) {
@@ -245,7 +259,7 @@ export default function CreateCourse() {
                 </div>
               </div>
 
-              {/* Thumbnail Image Picker (Click to Add Image) */}
+              {/* Thumbnail Image Picker */}
               <div>
                 <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
                   Thumbnail Image
