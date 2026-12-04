@@ -11,12 +11,10 @@ import paymentRoutes from "./routes/payment.routes.js"; // hyphen (-) thik kora 
 const app = express();
 
 // server.js
-app.use(
-  cors({
-    origin: "http://localhost:5173", // তোমার React/Vite ফ্রন্টএন্ডের URL
-    credentials: true,
-  })
-);
+app.use(cors({
+  origin: ["http://localhost:5173", "https://lms-sepia-kappa-62.vercel.app"],
+  credentials: true
+}));
 app.use(express.json());
 app.use(cookieParser());
 
