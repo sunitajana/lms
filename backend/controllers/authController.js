@@ -10,10 +10,14 @@ const generateTokenAndSetCookie = (res, user) => {
   const token = jwt.sign({ id: user._id, role: user.role }, secretKey, {
     expiresIn: "1d",
   });
-  res.cookie("token", token, { httpOnly: true });
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 24 * 60 * 60 * 1000, // 1 day
+  });
   return token;
 };
-
 // Student ar Teacher signup-er common logic
 const registerUser = async (req, res, role, status, successMessage) => {
   try {
