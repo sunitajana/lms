@@ -11,7 +11,7 @@ export async function CreateCourse(req, res) {
             description,
             catagory,
             fees,
-            image,
+            image, 
             teacher:req.user._id
         })
         return res.status(200).json({message: "Course create a successfully", newCourse});
