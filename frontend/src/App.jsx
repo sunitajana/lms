@@ -52,6 +52,7 @@ function App() {
             <Route path="approved-teachers" element={<AproveTeacher />} />
             <Route path="rejected-teachers" element={<RejectTeacher />} />
             <Route path="students" element={<Student />} />
+            <Route path="courses" element={<Courses />} />
           </Route>
         </Route>
       </Routes>

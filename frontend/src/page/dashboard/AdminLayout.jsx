@@ -49,6 +49,7 @@ const AdminLayout = () => {
   const getCurrentPageTitle = () => {
     if (location.pathname === "/dashboard") return "Dashboard Overview";
     if (location.pathname === "/dashboard/students") return "Students Directory";
+    if (location.pathname === "/dashboard/courses") return "Courses Management";
     const foundTeacher = teacherSubMenus.find((m) => m.path === location.pathname);
     if (foundTeacher) return foundTeacher.name;
     return "Admin Control Center";
@@ -56,6 +57,7 @@ const AdminLayout = () => {
 
   const isDashboardActive = location.pathname === "/dashboard";
   const isStudentsActive = location.pathname === "/dashboard/students";
+  const isCoursesActive = location.pathname === "/dashboard/courses";
   const isTeacherSectionActive = teacherSubMenus.some(
     (item) => item.path === location.pathname
   );
@@ -231,7 +233,7 @@ const AdminLayout = () => {
               )}
             </div>
 
-            {/* 3. Direct Students Menu (No Dropdown) */}
+            {/* 3. Students Menu */}
             <Link
               to="/dashboard/students"
               onClick={() => setSidebarOpen(false)}
@@ -264,10 +266,43 @@ const AdminLayout = () => {
                 <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>
               )}
             </Link>
+
+            {/* 4. Courses Menu (নতুন যুক্ত করা হলো) */}
+            <Link
+              to="/dashboard/courses"
+              onClick={() => setSidebarOpen(false)}
+              className={`group relative flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+                isCoursesActive
+                  ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-lg shadow-purple-600/25 ring-1 ring-white/15"
+                  : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+              }`}
+            >
+              <div className="flex items-center gap-3.5">
+                <svg
+                  className={`h-5 w-5 transition-colors ${
+                    isCoursesActive ? "text-white" : "text-slate-500 group-hover:text-fuchsia-400"
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                  />
+                </svg>
+                <span>Courses</span>
+              </div>
+              {isCoursesActive && (
+                <span className="h-2 w-2 rounded-full bg-white shadow-xs"></span>
+              )}
+            </Link>
           </nav>
         </div>
 
-        {/* Bottom Admin Profile Info Card (Without Logout Button) */}
+        {/* Bottom Admin Profile Info Card */}
         <div className="border-t border-white/[0.07] bg-black/25 p-4">
           <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-3 ring-1 ring-inset ring-white/[0.07]">
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-xs font-extrabold text-white shadow-sm">
@@ -300,9 +335,9 @@ const AdminLayout = () => {
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
                 <span>Admin</span>
                 <span>/</span>
-                <span className="text-indigo-600 font-semibold">{getCurrentPageTitle()}</span>
+                <span className="font-semibold text-indigo-600">{getCurrentPageTitle()}</span>
               </div>
-              <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg leading-tight">
+              <h2 className="text-base font-extrabold leading-tight tracking-tight text-slate-900 sm:text-lg">
                 {getCurrentPageTitle()}
               </h2>
             </div>
@@ -311,7 +346,7 @@ const AdminLayout = () => {
           {/* Right Status, Profile & Header Logout Button */}
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
               System Active
             </span>
 

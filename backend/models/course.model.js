@@ -1,43 +1,41 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+const courseSchema=new mongoose.Schema({
+    title:{
+        type:String,
+        require:true,
+        maxlength:100,
+        minlength:20,
 
-const courseSchema = new mongoose.Schema(
-  {
-    title: {
-      type: String,
-      required: true,
-      trim: true,
     },
-    description: {
-      type: String,
-      required: true,
+    description:{
+        type:String,
+        require:true,
+        
     },
-    price: {
-      type: Number,
-      required: true,
-      default: 0,
+    catagory:{
+        type:String,
+        require:true,
+        trim:true,
     },
-    thumbnail: {
-      type: String,
-      default: '',
+    teacher:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User",
+        require:true
     },
-    category: {
-      type: String,
-      default: 'General',
+    image:{
+        type:String,
     },
-    instructor: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User', // Je teacher course-ta banachen tar ID
+    fees:{
+        type:Number,
+        require:true,
     },
-    enrolledStudents: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User', // Payment complete hole student-er ID ekhane add hobe
-      },
-    ],
-  },
-  { timestamps: true }
-);
+    status:{
+        type:String,
+        enum:["draft","publist"],
+        default:"draft",
 
-const Course = mongoose.model('Course', courseSchema);
-
+    }
+    
+},{timestamps:true})
+const Course=mongoose.model("Course", courseSchema);
 export default Course;
