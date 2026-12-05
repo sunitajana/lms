@@ -1,7 +1,8 @@
 import Course from "../models/course.model.js";
+
 export async function CreateCourse(req, res) {
     try {
-        const { title, description, catagory } = req.body;
+        const { title, description, catagory, fees, image } = req.body;
         if (!title || !description || !catagory) {
             return res.status(400).json({message: "All Fields are required"})
         }
@@ -9,6 +10,8 @@ export async function CreateCourse(req, res) {
             title,
             description,
             catagory,
+            fees,
+            image,
             teacher:req.user._id
         })
         return res.status(200).json({message: "Course create a successfully", newCourse});
