@@ -1,20 +1,26 @@
-import { getPendingTeachers , approveTeacher,rejectTeacher,getAllStudent,getAllTeacher,deleteUser} from "../controllers/admin.controller.js";
-import { roleMiddleware,verifyUser } from "../middleware/auth.middleware.js";
+import {
+  getPendingTeachers,
+  approveTeacher,
+  rejectTeacher,
+  getAllStudent,
+  getAllTeacher,
+  deleteUser,
+} from "../controllers/admin.controller.js";
+import { roleMiddleware, verifyUser } from "../middleware/auth.middleware.js";
 import Course from "../models/course.model.js";
 import express from "express";
+
 const adminRouter = express.Router();
 
-
-adminRouter.get("/pending-teachers",verifyUser,roleMiddleware("admin"), getPendingTeachers);    
-adminRouter.put("/approve-teacher/:teacherId",verifyUser,roleMiddleware("admin"), approveTeacher);   
-adminRouter.put("/reject-teacher/:teacherId",verifyUser,roleMiddleware("admin"), rejectTeacher);   
-adminRouter.get("/getAllStudent",verifyUser,roleMiddleware("admin"), getAllStudent);   
-adminRouter.get("/getAllTeacher",verifyUser,roleMiddleware("admin"), getAllTeacher);  
-adminRouter.delete("/deleteUser/:id",verifyUser,roleMiddleware("admin"), deleteUser);  
-
+adminRouter.get("/pending-teachers", verifyUser, roleMiddleware("admin"), getPendingTeachers);
+adminRouter.put("/approve-teacher/:teacherId", verifyUser, roleMiddleware("admin"), approveTeacher);
+adminRouter.put("/reject-teacher/:teacherId", verifyUser, roleMiddleware("admin"), rejectTeacher);
+adminRouter.get("/getAllStudent", verifyUser, roleMiddleware("admin"), getAllStudent);
+adminRouter.get("/getAllTeacher", verifyUser, roleMiddleware("admin"), getAllTeacher);
+adminRouter.delete("/deleteUser/:id", verifyUser, roleMiddleware("admin"), deleteUser);
 
 // ১. সব কোর্স আনার জন্য
-router.get("/getAllCourses", async (req, res) => {
+adminRouter.get("/getAllCourses", verifyUser, roleMiddleware("admin"), async (req, res) => {
   try {
     const courses = await Course.find().populate("teacher", "name email");
     res.status(200).json({ success: true, courses });
@@ -24,7 +30,7 @@ router.get("/getAllCourses", async (req, res) => {
 });
 
 // ২. কোর্স এডিট/আপডেট করার জন্য
-router.put("/updateCourse/:id", async (req, res) => {
+adminRouter.put("/updateCourse/:id", verifyUser, roleMiddleware("admin"), async (req, res) => {
   try {
     const updated = await Course.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.status(200).json({ success: true, course: updated });
@@ -34,7 +40,7 @@ router.put("/updateCourse/:id", async (req, res) => {
 });
 
 // ৩. কোর্স ডিলিট করার জন্য
-router.delete("/deleteCourse/:id", async (req, res) => {
+adminRouter.delete("/deleteCourse/:id", verifyUser, roleMiddleware("admin"), async (req, res) => {
   try {
     await Course.findByIdAndDelete(req.params.id);
     res.status(200).json({ success: true, message: "Course deleted" });
@@ -43,4 +49,4 @@ router.delete("/deleteCourse/:id", async (req, res) => {
   }
 });
 
-export default adminRouter; 
+export default adminRouter;
