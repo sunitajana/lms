@@ -10,6 +10,7 @@ import PendingTeacher from "./page/dashboard/pendingTeacher.jsx";
 import AproveTeacher from "./page/dashboard/aproveTeacher.jsx";
 import RejectTeacher from "./page/dashboard/rejectTeacher.jsx";
 import Student from "./page/dashboard/Student.jsx";
+import Courses from "./page/dashboard/Courses.jsx";
 
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
