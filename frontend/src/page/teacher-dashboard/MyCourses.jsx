@@ -181,7 +181,7 @@ export default function MyCourses() {
                 {courses.length} Total Courses
               </span>
             </div>
-            <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+            <h1 className="mt-1.5 text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
               My Published & Draft Courses
             </h1>
             <p className="mt-0.5 text-xs text-slate-500">
@@ -213,7 +213,7 @@ export default function MyCourses() {
 
             <Link
               to="/teacher-dashboard/create-course"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold !text-white shadow-xs transition hover:bg-indigo-700 active:scale-[0.98]"
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -228,7 +228,7 @@ export default function MyCourses() {
                   d="M12 4v16m8-8H4"
                 />
               </svg>
-              Create New Course
+              <span className="!text-white">Create New Course</span>
             </Link>
           </div>
         </div>
@@ -361,9 +361,9 @@ export default function MyCourses() {
             {courses.length === 0 && (
               <Link
                 to="/teacher-dashboard/create-course"
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold !text-white shadow-xs transition hover:bg-indigo-700"
               >
-                + Create Your First Course
+                <span className="!text-white">+ Create Your First Course</span>
               </Link>
             )}
           </div>
@@ -502,20 +502,20 @@ export default function MyCourses() {
                     </div>
                   </div>
 
-                  {/* Card Footer Actions */}
+                  {/* Card Footer Actions — Fixed White Text Visibility */}
                   <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3">
                     <Link
                       to={`/teacher-dashboard/course/${course._id}/content`}
-                      className="flex-1 rounded-xl bg-slate-900 py-2 text-center text-xs font-bold text-white transition hover:bg-indigo-600"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-2.5 text-center text-xs font-bold !text-white shadow-xs transition hover:bg-indigo-700"
                     >
-                      + Manage Lectures
+                      <span className="!text-white">+ Manage Lectures</span>
                     </Link>
 
                     <button
                       type="button"
                       onClick={() => handleDeleteCourse(course._id)}
                       title="Delete Course"
-                      className="rounded-xl border border-slate-200 bg-white p-2 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                     >
                       <svg
                         className="h-4 w-4"
