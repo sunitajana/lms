@@ -25,7 +25,7 @@ const Courses = () => {
   const [itemsPerPage, setItemsPerPage] = useState(6);
 
   // তোমার ব্যাকএন্ডের কোর্স রাউট অনুযায়ী নিচের URL গুলো চেক করে নেবে
-  const BASE_URL = "http://localhost:5000/api";
+  const BASE_URL = "https://lms-d6s3.onrender.com/api";
   const GET_COURSES_URL = `${BASE_URL}/admin/getAllCourses`; // অথবা `${BASE_URL}/courses/all`
   const UPDATE_COURSE_URL = `${BASE_URL}/admin/updateCourse`; // অথবা `${BASE_URL}/courses/update`
   const DELETE_COURSE_URL = `${BASE_URL}/admin/deleteCourse`; // অথবা `${BASE_URL}/courses/delete`
