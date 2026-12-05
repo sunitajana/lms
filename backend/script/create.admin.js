@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 dotenv.config();
 async function Admin() {
     try {
-        await mongoose.connect(process.env.LOCAL_MONGO_URI);
+        await mongoose.connect(process.env.MONGO_URI);
         const admin = await User.findOne({role: "admin"});
         if(admin) {
             console.log("Admin already exists");
