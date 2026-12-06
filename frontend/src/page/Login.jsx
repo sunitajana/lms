@@ -60,17 +60,31 @@ export default function Login({
       );
 
       if (response.status === 200) {
+        const userData = response.data.user;
+        const userRole = userData?.role || role;
+
+        // Teacher jodi admin-er kach theke approved na hoy, tahole ekhanei atke debe
+        if (
+          userRole === "teacher" &&
+          userData?.status &&
+          userData.status !== "approved"
+        ) {
+          setMessage("Your teacher account is still pending admin approval.");
+          setIsLoading(false);
+          return;
+        }
+
         setMessage("Login successful!");
 
         localStorage.setItem("token", response.data.token);
-        localStorage.setItem(
-          "user",
-          JSON.stringify(response.data.user)
-        );
+        localStorage.setItem("user", JSON.stringify(userData));
 
-        // ✅ UPDATED PART: Admin hole /admin/dashboard, onno role hole /
-        const userRole = response.data.user?.role || role;
-        const redirectPath = userRole === "admin" ? "/dashboard" : "/";
+        let redirectPath = "/";
+        if (userRole === "admin") {
+          redirectPath = "/dashboard";
+        } else if (userRole === "teacher") {
+          redirectPath = "/teacher-dashboard";
+        }
 
         setTimeout(() => {
           if (isModal) {

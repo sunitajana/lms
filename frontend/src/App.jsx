@@ -4,6 +4,8 @@ import About from "./page/About.jsx";
 import Login from "./page/Login.jsx";
 import Signup from "./page/Signup.jsx";
 import AllCourses from "./page/AllCourses.jsx";
+
+// Admin Imports
 import AdminLayout from "./page/dashboard/AdminLayout.jsx";
 import AdminDashboard from "./page/dashboard/AdminDashboard.jsx";
 import PendingTeacher from "./page/dashboard/pendingTeacher.jsx";
@@ -12,10 +14,20 @@ import RejectTeacher from "./page/dashboard/rejectTeacher.jsx";
 import Student from "./page/dashboard/Student.jsx";
 import Courses from "./page/dashboard/Courses.jsx";
 
+// ✅ 1. NOTUN IMPORT: Teacher Dashboard Imports (src/page/teacher-dashboard/ folder theke)
+import TeacherLayout from "./page/teacher-dashboard/TeacherLayout.jsx";
+import TeacherOverview from "./page/teacher-dashboard/TeacherOverview.jsx";
+import MyCourses from "./page/teacher-dashboard/MyCourses.jsx";
+import CreateCourse from "./page/teacher-dashboard/CreateCourse.jsx";
+import ManageCourseContent from "./page/teacher-dashboard/ManageCourseContent.jsx";
+import EnrolledStudents from "./page/teacher-dashboard/EnrolledStudents.jsx";
+import TeacherEarnings from "./page/teacher-dashboard/TeacherEarnings.jsx";
+import TeacherProfile from "./page/teacher-dashboard/TeacherProfile.jsx";
+
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 
-// RequireAuth Component (Admin login check korar jonno)
+// RequireAuth Component
 function RequireAuth({ allowedRole }) {
   const token = localStorage.getItem("token");
   const userString = localStorage.getItem("user");
@@ -27,8 +39,14 @@ function RequireAuth({ allowedRole }) {
     user = null;
   }
 
-  // Login na kora thakle ba role match na korle Login page-e pathabe
+  // Login na kora thakle ba role match na korle Home/Login page-e pathabe
   if (!token || (allowedRole && user?.role !== allowedRole)) {
+    return <Navigate to="/Login" replace />;
+  }
+
+  // ✅ 2. OPTIONAL CHECK: Teacher jodi admin-er kach theke approved na hoy
+  // (Tomar user object-e field-tar nam 'status' ba 'isApproved' ja ache seta use korbe)
+  if (allowedRole === "teacher" && user?.status !== "approved") {
     return <Navigate to="/" replace />;
   }
 
@@ -45,7 +63,7 @@ function App() {
         <Route path="/Login" element={<Login />} />
         <Route path="/Signup" element={<Signup />} />
 
-        {/* RequireAuth diye Protected Admin Dashboard Routes */}
+        {/* Protected Admin Dashboard Routes */}
         <Route element={<RequireAuth allowedRole="admin" />}>
           <Route path="/dashboard" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
@@ -56,6 +74,20 @@ function App() {
             <Route path="courses" element={<Courses />} />
           </Route>
         </Route>
+
+        {/* ✅ 3. NOTUN ROUTE: Protected Teacher Dashboard Routes */}
+        <Route element={<RequireAuth allowedRole="teacher" />}>
+          <Route path="/teacher-dashboard" element={<TeacherLayout />}>
+            <Route index element={<TeacherOverview />} />
+            <Route path="my-courses" element={<MyCourses />} />
+            <Route path="create-course" element={<CreateCourse />} />
+            <Route path="course/:courseId/content" element={<ManageCourseContent />} />
+            <Route path="students" element={<EnrolledStudents />} />
+            <Route path="earnings" element={<TeacherEarnings />} />
+            <Route path="profile" element={<TeacherProfile />} />
+          </Route>
+        </Route>
+
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </BrowserRouter>
