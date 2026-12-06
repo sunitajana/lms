@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import "../App.css";
 import { Link } from "react-router-dom";
-import Login from "./Login"; // Login.jsx অন্য ফোল্ডারে থাকলে পাথ ঠিক করে নিও
-import Signup from "./Signup"; // Signup.jsx অন্য ফোল্ডারে থাকলে পাথ ঠিক করে নিও
+import Login from "./Login";
+import Signup from "./Signup";
 
 export default function Navbar() {
   const [activeModal, setActiveModal] = useState(null); // null | "login" | "signup"
@@ -33,7 +33,20 @@ export default function Navbar() {
   // Check user login status & get user data
   const token = localStorage.getItem("token");
   const userString = localStorage.getItem("user");
-  const user = userString ? JSON.parse(userString) : null;
+  let user = null;
+  try {
+    user = userString ? JSON.parse(userString) : null;
+  } catch (error) {
+    user = null;
+  }
+
+  // ✅ Role onujayi Dashboard route thik kora
+  const dashboardRoute =
+    user?.role === "admin"
+      ? "/dashboard"
+      : user?.role === "teacher"
+      ? "/teacher-dashboard"
+      : null;
 
   const loginCards = [
     {
@@ -85,7 +98,7 @@ export default function Navbar() {
 
   return (
     <div className="learnnext">
-      {/* Scoped Modal Styles (App.css-এর সাথে কোনো কনফ্লিক্ট হবে না) */}
+      {/* Scoped Modal Styles */}
       <style>{`
         .sunitajana_modal_overlay {
           position: fixed;
@@ -196,7 +209,8 @@ export default function Navbar() {
                         width: "36px",
                         height: "36px",
                         borderRadius: "50%",
-                        backgroundColor: "#7c3aed",
+                        backgroundColor:
+                          user.role === "teacher" ? "#2563eb" : "#7c3aed",
                         color: "#fff",
                         display: "flex",
                         alignItems: "center",
@@ -219,6 +233,17 @@ export default function Navbar() {
                     {user.name}
                   </span>
                 </div>
+              )}
+
+              {/* ✅ NOTUN BUTTON: Admin ba Teacher hole Dashboard button dekhabe */}
+              {dashboardRoute && (
+                <Link
+                  to={dashboardRoute}
+                  className="signup-btn"
+                  style={{ textDecoration: "none" }}
+                >
+                  Dashboard ↗
+                </Link>
               )}
 
               {/* Logout Button */}
