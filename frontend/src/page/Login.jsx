@@ -61,13 +61,13 @@ export default function Login({
 
       if (response.status === 200) {
         const userData = response.data.user;
-        const userRole = userData?.role || role;
+        const userRole = (userData?.role || role).toLowerCase();
 
         // Teacher jodi admin-er kach theke approved na hoy, tahole ekhanei atke debe
         if (
           userRole === "teacher" &&
           userData?.status &&
-          userData.status !== "approved"
+          userData.status.toLowerCase() !== "approved"
         ) {
           setMessage("Your teacher account is still pending admin approval.");
           setIsLoading(false);

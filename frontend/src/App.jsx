@@ -14,7 +14,7 @@ import RejectTeacher from "./page/dashboard/rejectTeacher.jsx";
 import Student from "./page/dashboard/Student.jsx";
 import Courses from "./page/dashboard/Courses.jsx";
 
-// ✅ 1. NOTUN IMPORT: Teacher Dashboard Imports (src/page/teacher-dashboard/ folder theke)
+// Teacher Dashboard Imports
 import TeacherLayout from "./page/teacher-dashboard/TeacherLayout.jsx";
 import TeacherOverview from "./page/teacher-dashboard/TeacherOverview.jsx";
 import MyCourses from "./page/teacher-dashboard/MyCourses.jsx";
@@ -27,7 +27,7 @@ import TeacherProfile from "./page/teacher-dashboard/TeacherProfile.jsx";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 
-// RequireAuth Component
+// ✅ FIXED RequireAuth Component
 function RequireAuth({ allowedRole }) {
   const token = localStorage.getItem("token");
   const userString = localStorage.getItem("user");
@@ -39,14 +39,23 @@ function RequireAuth({ allowedRole }) {
     user = null;
   }
 
-  // Login na kora thakle ba role match na korle Home/Login page-e pathabe
-  if (!token || (allowedRole && user?.role !== allowedRole)) {
+  // Token ba user na thakle Login page-e pathabe
+  if (!token || !user) {
     return <Navigate to="/Login" replace />;
   }
 
-  // ✅ 2. OPTIONAL CHECK: Teacher jodi admin-er kach theke approved na hoy
-  // (Tomar user object-e field-tar nam 'status' ba 'isApproved' ja ache seta use korbe)
-  if (allowedRole === "teacher" && user?.status !== "approved") {
+  // Case-insensitive role check ("Teacher" ba "teacher" duitoi kaj korbe)
+  const currentRole = user?.role?.toLowerCase();
+  if (allowedRole && currentRole !== allowedRole.toLowerCase()) {
+    return <Navigate to="/" replace />;
+  }
+
+  // Sudhu tokhon-i block korbe jodi backend explicit "pending" ba "rejected" pathay
+  if (
+    allowedRole === "teacher" &&
+    user?.status &&
+    user.status.toLowerCase() !== "approved"
+  ) {
     return <Navigate to="/" replace />;
   }
 
@@ -75,7 +84,7 @@ function App() {
           </Route>
         </Route>
 
-        {/* ✅ 3. NOTUN ROUTE: Protected Teacher Dashboard Routes */}
+        {/* Protected Teacher Dashboard Routes */}
         <Route element={<RequireAuth allowedRole="teacher" />}>
           <Route path="/teacher-dashboard" element={<TeacherLayout />}>
             <Route index element={<TeacherOverview />} />
@@ -87,7 +96,6 @@ function App() {
             <Route path="profile" element={<TeacherProfile />} />
           </Route>
         </Route>
-
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </BrowserRouter>
