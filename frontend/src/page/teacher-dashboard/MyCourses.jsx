@@ -138,7 +138,7 @@ export default function MyCourses() {
     );
   };
 
-  // Counts & Filtering (আসল status ও catagory অনুযায়ী)
+  // Counts & Filtering
   const publishedCount = courses.filter((c) => checkIsPublished(c)).length;
   const draftCount = courses.filter((c) => !checkIsPublished(c)).length;
 
@@ -157,46 +157,46 @@ export default function MyCourses() {
 
   const getFallbackGradient = (index) => {
     const gradients = [
-      "from-indigo-600 via-violet-600 to-purple-700",
-      "from-blue-600 via-sky-500 to-cyan-500",
-      "from-emerald-500 via-teal-600 to-cyan-700",
-      "from-amber-500 via-orange-500 to-rose-500",
-      "from-purple-600 via-fuchsia-600 to-pink-600",
+      "from-slate-800 via-slate-900 to-indigo-950",
+      "from-indigo-900 via-blue-950 to-slate-900",
+      "from-teal-900 via-emerald-950 to-slate-900",
+      "from-zinc-800 via-neutral-900 to-stone-950",
+      "from-sky-900 via-indigo-950 to-slate-900",
     ];
     return gradients[index % gradients.length];
   };
 
   return (
-    <div className="sunitajana_teacher_courses min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* Top Header Card */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div>
+    <div className="sunitajana_teacher_courses min-h-screen bg-slate-50/90 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <div className="mx-auto max-w-7xl space-y-5">
+        {/* Top Header Card — Compact & Clean */}
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-ping"></span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-indigo-700 ring-1 ring-inset ring-indigo-600/15">
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
                 COURSE CATALOG
               </span>
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-[11px] font-semibold text-slate-400">
                 {courses.length} Total Courses
               </span>
             </div>
-            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+            <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
               My Published & Draft Courses
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500">
               Manage your course thumbnails, fees, status, and video lecture modules.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={fetchMyCourses}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
             >
               <svg
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                className={`h-3.5 w-3.5 text-slate-500 ${loading ? "animate-spin" : ""}`}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -213,10 +213,10 @@ export default function MyCourses() {
 
             <Link
               to="/teacher-dashboard/create-course"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-[0.98]"
             >
               <svg
-                className="h-4 w-4"
+                className="h-3.5 w-3.5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -234,26 +234,26 @@ export default function MyCourses() {
         </div>
 
         {/* Filter Tabs & Search Toolbar */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-indigo-100/80 bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               {
                 key: "all",
                 label: "All Courses",
                 count: courses.length,
-                activeGrad: "from-indigo-600 to-violet-600",
+                activeClass: "bg-slate-900 text-white",
               },
               {
                 key: "published",
                 label: "Published",
                 count: publishedCount,
-                activeGrad: "from-emerald-500 to-teal-600",
+                activeClass: "bg-emerald-600 text-white",
               },
               {
                 key: "draft",
                 label: "Drafts",
                 count: draftCount,
-                activeGrad: "from-amber-500 to-orange-500",
+                activeClass: "bg-amber-500 text-white",
               },
             ].map((tab) => {
               const isActive = statusFilter === tab.key;
@@ -263,15 +263,15 @@ export default function MyCourses() {
                   onClick={() => setStatusFilter(tab.key)}
                   className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
                     isActive
-                      ? `bg-gradient-to-r ${tab.activeGrad} text-white shadow-sm`
-                      : "bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                      ? `${tab.activeClass} shadow-2xs`
+                      : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
                       isActive
-                        ? "bg-white/25 text-white"
+                        ? "bg-white/20 text-white"
                         : "bg-white text-slate-700"
                     }`}
                   >
@@ -284,7 +284,7 @@ export default function MyCourses() {
 
           <div className="relative w-full sm:w-72">
             <svg
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -301,7 +301,7 @@ export default function MyCourses() {
               placeholder="Search course title or category..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-indigo-100 bg-indigo-50/40 py-2 pl-10 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-indigo-500/15"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-indigo-500/15"
             />
             {searchQuery && (
               <button
@@ -316,13 +316,13 @@ export default function MyCourses() {
 
         {/* Courses Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(3)].map((_, idx) => (
               <div
                 key={idx}
                 className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white"
               >
-                <div className="h-48 w-full bg-slate-200"></div>
+                <div className="aspect-video w-full bg-slate-200"></div>
                 <div className="space-y-3 p-5">
                   <div className="h-4 w-24 rounded-full bg-slate-200"></div>
                   <div className="h-5 w-3/4 rounded bg-slate-200"></div>
@@ -332,31 +332,43 @@ export default function MyCourses() {
             ))}
           </div>
         ) : filteredCourses.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-indigo-200 bg-white/90 p-14 text-center shadow-xs">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-2xl text-white shadow-lg shadow-indigo-500/25">
-              📚
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
+              </svg>
             </div>
-            <h3 className="mt-4 text-lg font-extrabold text-slate-900">
+            <h3 className="mt-4 text-base font-extrabold text-slate-900">
               {courses.length === 0
                 ? "You haven't created any courses yet"
                 : "No matching courses found"}
             </h3>
-            <p className="mx-auto mt-1 max-w-md text-xs sm:text-sm text-slate-500">
+            <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
               {courses.length === 0
-                ? "Build your first course with structured video lectures, thumbnail, and Razorpay pricing."
+                ? "Build your first course with structured video lectures, thumbnail, and pricing."
                 : "Try clearing your search filter to view all courses."}
             </p>
             {courses.length === 0 && (
               <Link
                 to="/teacher-dashboard/create-course"
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700"
               >
                 + Create Your First Course
               </Link>
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredCourses.map((course, idx) => {
               const isPublished = checkIsPublished(course);
               const lectureCount = course.lectures?.length || 0;
@@ -370,59 +382,66 @@ export default function MyCourses() {
               return (
                 <div
                   key={course._id || idx}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-indigo-100/80 bg-white shadow-md shadow-indigo-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-900/5"
                 >
-                  <div>
-                    {/* Thumbnail Section with Overlay Badges */}
-                    <div className="relative h-48 w-full overflow-hidden">
-                      {courseImage ? (
-                        <img
-                          src={courseImage}
-                          alt={course.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div
-                          className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${getFallbackGradient(
-                            idx
-                          )} p-6 text-center text-white`}
-                        >
-                          <span className="text-lg font-extrabold tracking-tight opacity-90">
-                            {course.title}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Top Left Clickable Status Pill (Draft <-> Publish) */}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStatus(course)}
-                        disabled={updatingId === course._id}
-                        title="Click to toggle Publish / Draft"
-                        className={`absolute left-3.5 top-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur-md transition hover:scale-105 disabled:opacity-60 ${
-                          isPublished
-                            ? "bg-emerald-500/90 text-white hover:bg-emerald-600"
-                            : "bg-amber-500/90 text-white hover:bg-amber-600"
-                        }`}
+                  {/* Thumbnail Section (16:9 Aspect Ratio) */}
+                  <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-slate-100">
+                    {courseImage ? (
+                      <img
+                        src={courseImage}
+                        alt={course.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div
+                        className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${getFallbackGradient(
+                          idx
+                        )} p-6 text-center text-white`}
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-white"></span>
-                        {updatingId === course._id
-                          ? "Updating..."
-                          : isPublished
-                          ? "Published"
-                          : "Draft"}
-                      </button>
+                        <span className="line-clamp-2 text-base font-extrabold tracking-tight opacity-95">
+                          {course.title}
+                        </span>
+                      </div>
+                    )}
 
-                      {/* Top Right Price Tag */}
-                      <span className="absolute right-3.5 top-3.5 rounded-xl bg-slate-950/75 px-3 py-1 text-xs font-extrabold text-white backdrop-blur-md">
-                        {courseFee > 0 ? `₹${courseFee}` : "FREE"}
-                      </span>
-                    </div>
+                    {/* Subtle Gradient Overlay for Badge Readability */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-slate-950/25"></div>
 
-                    {/* Course Body */}
-                    <div className="p-5">
+                    {/* Top Left Clickable Status Pill (Draft <-> Publish) */}
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(course)}
+                      disabled={updatingId === course._id}
+                      title="Click to toggle Publish / Draft"
+                      className={`absolute left-3 top-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md transition hover:scale-105 disabled:opacity-60 ${
+                        isPublished
+                          ? "bg-emerald-50/95 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                          : "bg-amber-50/95 text-amber-700 ring-1 ring-inset ring-amber-600/25"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isPublished ? "bg-emerald-500" : "bg-amber-500"
+                        }`}
+                      ></span>
+                      {updatingId === course._id
+                        ? "Updating..."
+                        : isPublished
+                        ? "Published"
+                        : "Draft"}
+                    </button>
+
+                    {/* Top Right Price Tag */}
+                    <span className="absolute right-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-extrabold text-slate-900 shadow-xs backdrop-blur-md">
+                      {courseFee > 0 ? `₹${courseFee}` : "FREE"}
+                    </span>
+                  </div>
+
+                  {/* Course Body — flex-1 ensures equal card height */}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700">
+                        <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
                           {courseCategory}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400">
@@ -430,35 +449,64 @@ export default function MyCourses() {
                         </span>
                       </div>
 
-                      <h3 className="mt-3 line-clamp-1 text-base font-extrabold text-slate-900 transition group-hover:text-indigo-600">
+                      <h3 className="mt-2.5 line-clamp-1 text-base font-extrabold text-slate-900 transition group-hover:text-indigo-600">
                         {course.title}
                       </h3>
 
-                      {course.description && (
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
-                          {course.description}
-                        </p>
-                      )}
+                      <p className="mt-1.5 line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-slate-500">
+                        {course.description ||
+                          "No description provided for this course yet."}
+                      </p>
+                    </div>
 
-                      {/* Quick Metrics Row */}
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold text-slate-500">
-                        <span className="flex items-center gap-1.5">
-                          <span className="text-indigo-500">🎬</span>
-                          {lectureCount} Lectures
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <span className="text-sky-500">🎓</span>
-                          {studentCount} Students
-                        </span>
-                      </div>
+                    {/* Quick Metrics Row */}
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg
+                          className="h-3.5 w-3.5 text-indigo-500"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                        {lectureCount} Lectures
+                      </span>
+
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg
+                          className="h-3.5 w-3.5 text-teal-600"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                        {studentCount} Students
+                      </span>
                     </div>
                   </div>
 
                   {/* Card Footer Actions */}
-                  <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+                  <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3">
                     <Link
                       to={`/teacher-dashboard/course/${course._id}/content`}
-                      className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-center text-xs font-bold text-white shadow-xs transition hover:opacity-95"
+                      className="flex-1 rounded-xl bg-slate-900 py-2 text-center text-xs font-bold text-white transition hover:bg-indigo-600"
                     >
                       + Manage Lectures
                     </Link>
@@ -467,7 +515,7 @@ export default function MyCourses() {
                       type="button"
                       onClick={() => handleDeleteCourse(course._id)}
                       title="Delete Course"
-                      className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-rose-600 transition hover:bg-rose-600 hover:text-white"
+                      className="rounded-xl border border-slate-200 bg-white p-2 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                     >
                       <svg
                         className="h-4 w-4"
