@@ -164,11 +164,11 @@ export default function MyCourses() {
   return (
     <div className="sunitajana_teacher_courses min-h-screen bg-slate-50/80 p-4 sm:p-6 lg:p-8 text-slate-900">
       <div className="mx-auto max-w-7xl space-y-6">
-        {/* Top Header Card — Clean Glass & Midnight Accent */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        {/* Top Header Card — Compact Title Size */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold tracking-wide text-indigo-700 ring-1 ring-inset ring-indigo-600/15">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-indigo-700 ring-1 ring-inset ring-indigo-600/15">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
                 COURSE CATALOG
               </span>
@@ -176,22 +176,22 @@ export default function MyCourses() {
                 {courses.length} Total Courses
               </span>
             </div>
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
               My Published & Draft Courses
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500">
               Manage your course thumbnails, fees, status, and video lecture modules.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <button
               onClick={fetchMyCourses}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
             >
               <svg
-                className={`h-4 w-4 text-slate-500 ${loading ? "animate-spin" : ""}`}
+                className={`h-3.5 w-3.5 text-slate-500 ${loading ? "animate-spin" : ""}`}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -208,10 +208,10 @@ export default function MyCourses() {
 
             <Link
               to="/teacher-dashboard/create-course"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98]"
             >
               <svg
-                className="h-4 w-4"
+                className="h-3.5 w-3.5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
