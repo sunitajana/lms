@@ -16,6 +16,8 @@ export default function CreateCourse() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const BASE_URL = "https://lms-d6s3.onrender.com/api";
+
   const storedUser = (() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || {};
@@ -42,13 +44,21 @@ export default function CreateCourse() {
       const token =
         localStorage.getItem("token") || localStorage.getItem("accessToken");
 
+      // ব্যাকএন্ডের আসল ফিল্ডের নাম (catagory, fees, image, status) অনুযায়ী পেলোড তৈরি
       const payload = {
-        ...formData,
+        title: formData.title,
+        description: formData.description,
+        catagory: formData.category,
+        category: formData.category,
+        level: formData.level,
+        fees: Number(formData.price) || 0,
         price: Number(formData.price) || 0,
+        image: formData.thumbnail,
+        status: formData.isPublished ? "publish" : "draft",
       };
 
       const res = await axios.post(
-        "https://lms-d6s3.onrender.com/api/teacher/courses",
+        `${BASE_URL}/course/create-course`,
         payload,
         {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -56,10 +66,11 @@ export default function CreateCourse() {
         }
       );
 
-      toast.success("Course created successfully!");
+      toast.success(res.data?.message || "Course created successfully!");
 
-      // Backend jodi created course-er _id pathay, tahole direct lecture add page-e niye jete paro
-      const createdId = res.data?.course?._id || res.data?._id;
+      // ব্যাকএন্ড থেকে আসা newCourse._id দিয়ে সরাসরি লেকচার পেজে নেভিগেট করা
+      const createdId =
+        res.data?.newCourse?._id || res.data?.course?._id || res.data?._id;
       if (createdId) {
         navigate(`/teacher-dashboard/course/${createdId}/content`);
       } else {
@@ -193,7 +204,7 @@ export default function CreateCourse() {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Price (₹ INR) *
+                    Fees (₹ INR) *
                   </label>
                   <input
                     type="number"
