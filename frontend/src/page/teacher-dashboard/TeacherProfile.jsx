@@ -51,8 +51,7 @@ export default function TeacherProfile() {
         {/* Top Cover + Profile Card */}
         <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-lg shadow-indigo-950/5">
           {/* Vibrant Gradient Cover Banner */}
-          <div className="relative h-36 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 sm:h-44">
-            {/* Decorative Blur Circles */}
+          <div className="relative h-36 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 sm:h-40">
             <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-xl"></div>
             <div className="pointer-events-none absolute bottom-0 left-1/3 h-28 w-28 rounded-full bg-cyan-400/20 blur-xl"></div>
 
@@ -89,12 +88,13 @@ export default function TeacherProfile() {
             </div>
           </div>
 
-          {/* Profile Info Section */}
+          {/* ✅ FIXED Profile Info Section (No Banner Overlap) */}
           <div className="relative px-6 pb-8 sm:px-8">
-            <div className="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-              {/* Avatar + Name */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-3xl font-extrabold text-white shadow-xl shadow-indigo-600/25 ring-4 ring-white sm:h-28 sm:w-28">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+              {/* Left: Overlapping Avatar + White-Background Name Block */}
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                {/* Avatar overlaps banner cleanly */}
+                <div className="relative -mt-12 flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-3xl font-extrabold text-white shadow-xl shadow-indigo-600/25 ring-4 ring-white sm:-mt-14 sm:h-28 sm:w-28">
                   {initials || "T"}
                   <span
                     title="Verified Instructor"
@@ -104,9 +104,10 @@ export default function TeacherProfile() {
                   </span>
                 </div>
 
-                <div className="pb-1">
+                {/* Name & Details sit completely below banner on clean white background */}
+                <div className="pt-1 sm:pt-4">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                    <h1 className="text-2xl font-extrabold capitalize tracking-tight text-slate-900">
                       {profileData.name}
                     </h1>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-bold capitalize text-emerald-700 ring-1 ring-inset ring-emerald-500/30">
@@ -114,17 +115,17 @@ export default function TeacherProfile() {
                       {profileData.status}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-sm font-semibold text-indigo-600">
+                  <p className="mt-1 text-sm font-semibold text-indigo-600">
                     {profileData.designation}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs font-medium text-slate-500">
                     {profileData.email}
                   </p>
                 </div>
               </div>
 
-              {/* Role Pill */}
-              <div className="pb-1">
+              {/* Right: Role Pill aligned properly below banner */}
+              <div className="sm:pt-4">
                 <span className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2 text-xs font-bold capitalize text-indigo-700">
                   👨‍🏫 Role: {profileData.role}
                 </span>

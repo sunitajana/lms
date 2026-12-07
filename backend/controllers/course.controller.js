@@ -36,17 +36,12 @@ export async function getAllCourse(req, res) {
         return res.status(500).json({ message: error.message });
     }
 }
+
+
 export async function deleteCourse(req, res) {
     try {
-        const teacherId = req.user._id;
-        const findCourse=(await Course.find({teacher:teacherId})).toSorted({createdAt:-1})
-        if(!findCourse){
-            return res.status(404).json({
-                message:"no course found",
-                findCourse,
-                totalCourse:findCourse.length
-            });
-        }
+        const {id} = req.params;
+        const findCourse=(await Course.findOneAndDelete({_id:id}));
         return res.status(500).json({ message: "delete course successfully" });
 
     } catch (error) {
