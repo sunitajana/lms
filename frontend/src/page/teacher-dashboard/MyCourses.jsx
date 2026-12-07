@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 export default function MyCourses() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -20,11 +21,20 @@ export default function MyCourses() {
     };
   };
 
+  // ডেটাবেসের আসল status ফিল্ড ("publish" / "published" / "draft") চেক করার হেল্পার
+  const checkIsPublished = (course) => {
+    const rawStatus = (course.status || "").toString().toLowerCase().trim();
+    if (rawStatus === "publish" || rawStatus === "published") return true;
+    if (rawStatus === "draft") return false;
+    return course.isPublished === true;
+  };
+
+  // ১. টিচারের সব কোর্স ব্যাকএন্ড থেকে আনা (/api/course/getallcourse)
   const fetchMyCourses = async () => {
     try {
       setLoading(true);
       const res = await axios.get(
-        `${BASE_URL}/teacher/courses`,
+        `${BASE_URL}/course/getallcourse`,
         getAuthConfig()
       );
       const list = Array.isArray(res.data)
@@ -33,6 +43,9 @@ export default function MyCourses() {
       setCourses(list);
     } catch (error) {
       console.error("Error fetching teacher courses:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to load your courses."
+      );
       setCourses([]);
     } finally {
       setLoading(false);
@@ -43,12 +56,42 @@ export default function MyCourses() {
     fetchMyCourses();
   }, []);
 
-  // Delete Course Confirmation
+  // ২. কোর্স স্ট্যাটাস টগল করা (/api/course/updateCourseStutas/:id)
+  const handleToggleStatus = async (course) => {
+    const currentlyPublished = checkIsPublished(course);
+    const nextStatus = currentlyPublished ? "draft" : "publish";
+
+    try {
+      setUpdatingId(course._id);
+      await axios.put(
+        `${BASE_URL}/course/updateCourseStutas/${course._id}`,
+        { status: nextStatus },
+        getAuthConfig()
+      );
+
+      setCourses((prev) =>
+        prev.map((c) => (c._id === course._id ? { ...c, status: nextStatus } : c))
+      );
+      toast.success(
+        nextStatus === "publish"
+          ? "Course published successfully!"
+          : "Course moved to Draft."
+      );
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update course status."
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  // ৩. কোর্স ডিলিট কনফার্মেশন (/api/course/delete-course/:id)
   const confirmDeleteCourse = async (courseId, toastId) => {
     toast.dismiss(toastId);
     try {
       await axios.delete(
-        `${BASE_URL}/teacher/courses/${courseId}`,
+        `${BASE_URL}/course/delete-course/${courseId}`,
         getAuthConfig()
       );
       setCourses((prev) => prev.filter((c) => c._id !== courseId));
@@ -95,18 +138,18 @@ export default function MyCourses() {
     );
   };
 
-  // Counts & Filtering
-  const publishedCount = courses.filter((c) => c.isPublished !== false).length;
-  const draftCount = courses.filter((c) => c.isPublished === false).length;
+  // Counts & Filtering (আসল status ও catagory অনুযায়ী)
+  const publishedCount = courses.filter((c) => checkIsPublished(c)).length;
+  const draftCount = courses.filter((c) => !checkIsPublished(c)).length;
 
   const filteredCourses = courses.filter((course) => {
     const title = (course.title || "").toLowerCase();
-    const category = (course.category || "").toLowerCase();
+    const category = (course.catagory || course.category || "").toLowerCase();
     const matchesSearch =
       title.includes(searchQuery.toLowerCase()) ||
       category.includes(searchQuery.toLowerCase());
 
-    const isPub = course.isPublished !== false;
+    const isPub = checkIsPublished(course);
     if (statusFilter === "published") return matchesSearch && isPub;
     if (statusFilter === "draft") return matchesSearch && !isPub;
     return matchesSearch;
@@ -142,7 +185,7 @@ export default function MyCourses() {
               My Published & Draft Courses
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
-              Manage your course thumbnails, pricing, and video lecture modules.
+              Manage your course thumbnails, fees, status, and video lecture modules.
             </p>
           </div>
 
@@ -315,10 +358,14 @@ export default function MyCourses() {
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredCourses.map((course, idx) => {
-              const isPublished = course.isPublished !== false;
+              const isPublished = checkIsPublished(course);
               const lectureCount = course.lectures?.length || 0;
               const studentCount =
                 course.enrolledStudents?.length || course.studentsCount || 0;
+              const courseImage = course.image || course.thumbnail;
+              const courseCategory =
+                course.catagory || course.category || "Development";
+              const courseFee = Number(course.fees ?? course.price ?? 0);
 
               return (
                 <div
@@ -328,9 +375,9 @@ export default function MyCourses() {
                   <div>
                     {/* Thumbnail Section with Overlay Badges */}
                     <div className="relative h-48 w-full overflow-hidden">
-                      {course.thumbnail ? (
+                      {courseImage ? (
                         <img
-                          src={course.thumbnail}
+                          src={courseImage}
                           alt={course.title}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
@@ -346,21 +393,29 @@ export default function MyCourses() {
                         </div>
                       )}
 
-                      {/* Top Left Status Pill */}
-                      <span
-                        className={`absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur-md ${
+                      {/* Top Left Clickable Status Pill (Draft <-> Publish) */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(course)}
+                        disabled={updatingId === course._id}
+                        title="Click to toggle Publish / Draft"
+                        className={`absolute left-3.5 top-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur-md transition hover:scale-105 disabled:opacity-60 ${
                           isPublished
-                            ? "bg-emerald-500/90 text-white"
-                            : "bg-amber-500/90 text-white"
+                            ? "bg-emerald-500/90 text-white hover:bg-emerald-600"
+                            : "bg-amber-500/90 text-white hover:bg-amber-600"
                         }`}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-white"></span>
-                        {isPublished ? "Published" : "Draft"}
-                      </span>
+                        {updatingId === course._id
+                          ? "Updating..."
+                          : isPublished
+                          ? "Published"
+                          : "Draft"}
+                      </button>
 
                       {/* Top Right Price Tag */}
                       <span className="absolute right-3.5 top-3.5 rounded-xl bg-slate-950/75 px-3 py-1 text-xs font-extrabold text-white backdrop-blur-md">
-                        {Number(course.price) > 0 ? `₹${course.price}` : "FREE"}
+                        {courseFee > 0 ? `₹${courseFee}` : "FREE"}
                       </span>
                     </div>
 
@@ -368,7 +423,7 @@ export default function MyCourses() {
                     <div className="p-5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700">
-                          {course.category || "Development"}
+                          {courseCategory}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400">
                           {course.level || "All Levels"}
