@@ -34,19 +34,22 @@ const TeacherOverview = () => {
   const extractArray = (data) => {
     if (Array.isArray(data)) return data;
     if (data && typeof data === "object") {
+      if (Array.isArray(data.courses)) return data.courses;
       const arrayKey = Object.keys(data).find((key) => Array.isArray(data[key]));
       if (arrayKey) return data[arrayKey];
     }
     return [];
   };
 
+  // ব্যাকএন্ডের আসল রাউট (/api/course/getallcourse) থেকে কোর্স আনা
   const fetchTeacherCourses = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${BASE_URL}/teacher/courses`, getAuthConfig());
+      const res = await axios.get(`${BASE_URL}/course/getallcourse`, getAuthConfig());
       setCourses(extractArray(res.data));
     } catch (error) {
-      // Backend route not created yet fallback — keeps UI clean without crashing
+      console.error("Failed to fetch teacher courses:", error);
+      toast.error(error?.response?.data?.message || "Failed to load your courses.");
       setCourses([]);
     } finally {
       setLoading(false);
@@ -61,18 +64,20 @@ const TeacherOverview = () => {
     setCoursePage(1);
   }, [courseSearch, statusFilter, coursePerPage]);
 
-  // CSV Export
+  // CSV Export (catagory এবং fees সাপোর্টসহ)
   const handleExportCSV = () => {
     if (courses.length === 0) {
       toast.info("No courses available to export yet.");
       return;
     }
-    const headers = ["ID,Course Title,Category,Price,Students,Status"];
+    const headers = ["ID,Course Title,Category,Fees,Students,Status"];
     const rows = courses.map((c, i) => {
       const title = (c.title || "Untitled").replace(/,/g, "");
+      const category = c.catagory || c.category || "General";
+      const courseFee = c.fees ?? c.price ?? 0;
       const studentsCount = c.enrolledStudents?.length || c.studentsCount || 0;
       const status = c.isPublished !== false ? "Published" : "Draft";
-      return `#CRS-${i + 101},${title},${c.category || "General"},₹${c.price || 0},${studentsCount},${status}`;
+      return `#CRS-${i + 101},${title},${category},₹${courseFee},${studentsCount},${status}`;
     });
     const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
     const link = document.createElement("a");
@@ -95,7 +100,9 @@ const TeacherOverview = () => {
   );
   const totalRevenue = courses.reduce(
     (sum, c) =>
-      sum + (Number(c.price) || 0) * (c.enrolledStudents?.length || c.studentsCount || 0),
+      sum +
+      (Number(c.fees ?? c.price) || 0) *
+        (c.enrolledStudents?.length || c.studentsCount || 0),
     0
   );
 
@@ -103,10 +110,10 @@ const TeacherOverview = () => {
     totalCourses > 0 ? Math.round((publishedCount / totalCourses) * 100) : 100;
   const draftPercent = totalCourses > 0 ? 100 - publishedPercent : 0;
 
-  // Filter & Search
+  // Filter & Search (catagory এবং category দুটোই চেক করবে)
   const filteredCourses = courses.filter((c) => {
     const title = (c.title || "").toLowerCase();
-    const category = (c.category || "").toLowerCase();
+    const category = (c.catagory || c.category || "").toLowerCase();
     const matchesSearch =
       title.includes(courseSearch.toLowerCase()) ||
       category.includes(courseSearch.toLowerCase());
@@ -134,7 +141,6 @@ const TeacherOverview = () => {
     return gradients[index % gradients.length];
   };
 
-  // ৪টি ভাইব্র্যান্ট গ্রেডিয়েন্ট কার্ড (AdminDashboard Exact Match)
   const gradientCards = [
     {
       title: "My Total Courses",
@@ -212,6 +218,16 @@ const TeacherOverview = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={fetchTeacherCourses}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <svg className="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refresh
+            </button>
+
             <button
               onClick={handleExportCSV}
               className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
@@ -296,9 +312,7 @@ const TeacherOverview = () => {
           </div>
         </div>
 
-        {/* =========================================================
-            MY COURSES DIRECTORY TABLE (Admin Table Style)
-           ========================================================= */}
+        {/* MY COURSES DIRECTORY TABLE */}
         <div className="overflow-hidden rounded-2xl border border-indigo-100/80 bg-white shadow-md shadow-indigo-950/5">
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/40 px-6 py-4">
             <div className="flex items-center gap-2.5">
@@ -393,7 +407,7 @@ const TeacherOverview = () => {
                   <th className="px-6 py-4">Course ID</th>
                   <th className="px-4 py-4">Course Title</th>
                   <th className="px-4 py-4">Category</th>
-                  <th className="px-4 py-4">Price</th>
+                  <th className="px-4 py-4">Fees</th>
                   <th className="px-4 py-4">Students</th>
                   <th className="px-4 py-4">Status</th>
                   <th className="px-6 py-4 text-right">Actions</th>
@@ -417,7 +431,7 @@ const TeacherOverview = () => {
                     <td colSpan="7" className="px-6 py-14 text-center">
                       <div className="mx-auto max-w-sm space-y-3">
                         <p className="text-sm font-bold text-slate-700">
-                          No courses created yet
+                          No courses found
                         </p>
                         <p className="text-xs text-slate-400">
                           Start building your first course with video lectures and study material.
@@ -437,6 +451,8 @@ const TeacherOverview = () => {
                     const isPublished = course.isPublished !== false;
                     const enrolledCount =
                       course.enrolledStudents?.length || course.studentsCount || 0;
+                    const displayCategory = course.catagory || course.category || "Development";
+                    const displayFees = course.fees ?? course.price ?? 0;
 
                     return (
                       <tr
@@ -449,14 +465,23 @@ const TeacherOverview = () => {
 
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3.5">
-                            <div
-                              onClick={() => setSelectedCourse(course)}
-                              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-br ${getAvatarGradient(
-                                globalIndex
-                              )} text-xs font-extrabold text-white shadow-sm ring-2 ring-white`}
-                            >
-                              {(course.title || "C").slice(0, 2).toUpperCase()}
-                            </div>
+                            {course.image ? (
+                              <img
+                                src={course.image}
+                                alt={course.title}
+                                onClick={() => setSelectedCourse(course)}
+                                className="h-10 w-10 shrink-0 cursor-pointer rounded-xl object-cover shadow-sm ring-2 ring-white"
+                              />
+                            ) : (
+                              <div
+                                onClick={() => setSelectedCourse(course)}
+                                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-br ${getAvatarGradient(
+                                  globalIndex
+                                )} text-xs font-extrabold text-white shadow-sm ring-2 ring-white`}
+                              >
+                                {(course.title || "C").slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
                             <div>
                               <button
                                 onClick={() => setSelectedCourse(course)}
@@ -473,12 +498,12 @@ const TeacherOverview = () => {
 
                         <td className="whitespace-nowrap px-4 py-4">
                           <span className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-                            {course.category || "Development"}
+                            {displayCategory}
                           </span>
                         </td>
 
                         <td className="whitespace-nowrap px-4 py-4 text-xs font-extrabold text-slate-800">
-                          ₹{course.price || 0}
+                          ₹{displayFees}
                         </td>
 
                         <td className="whitespace-nowrap px-4 py-4 text-xs font-bold text-slate-600">
@@ -533,7 +558,7 @@ const TeacherOverview = () => {
         </div>
       </div>
 
-      {/* Slide-Over Course Details Drawer (Admin Drawer Exact Match) */}
+      {/* Slide-Over Course Details Drawer */}
       {selectedCourse && (
         <div
           onClick={() => setSelectedCourse(null)}
@@ -560,17 +585,25 @@ const TeacherOverview = () => {
                 <div className="mt-5">
                   <h3 className="text-lg font-extrabold">{selectedCourse.title}</h3>
                   <p className="mt-1 text-xs text-white/85">
-                    {selectedCourse.category} • {selectedCourse.level || "Beginner"}
+                    {selectedCourse.catagory || selectedCourse.category} • {selectedCourse.level || "Beginner"}
                   </p>
                 </div>
               </div>
 
               <div className="p-6 space-y-4">
+                {selectedCourse.image && (
+                  <img
+                    src={selectedCourse.image}
+                    alt={selectedCourse.title}
+                    className="h-40 w-full rounded-2xl object-cover border border-slate-200"
+                  />
+                )}
+
                 <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs">
                   <div className="flex items-center justify-between border-b border-slate-200/60 pb-2.5">
-                    <span className="text-slate-500">Course Price</span>
+                    <span className="text-slate-500">Course Fees</span>
                     <span className="font-extrabold text-slate-900">
-                      ₹{selectedCourse.price || 0}
+                      ₹{selectedCourse.fees ?? selectedCourse.price ?? 0}
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-slate-200/60 pb-2.5">

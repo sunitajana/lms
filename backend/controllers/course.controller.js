@@ -46,7 +46,7 @@ export async function updateCourse(req, res) {
   try {
     const { id } = req.params;
 
-    const updatedCourse = await Course.findOneAndUpdate(
+    const updatedCourse = await Course.findByIdAndUpdate(
       { _id: id, teacher: req.user._id },
       req.body,
       {returnDocument:"after",runValidators:true }
