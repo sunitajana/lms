@@ -5,7 +5,7 @@ const courseRouter = express.Router();
 
 
 courseRouter.post("/create-course",verifyUser,roleMiddleware("teacher"), CreateCourse);  
-courseRouter.get("/getallcourse/:id",verifyUser,roleMiddleware("teacher"), getAllCourse);  
+courseRouter.get("/getallcourse",verifyUser,roleMiddleware("teacher"), getAllCourse);  
 courseRouter.delete("/delete-course/:id",verifyUser,roleMiddleware("teacher"), deleteCourse);  
 
 export default courseRouter; 
