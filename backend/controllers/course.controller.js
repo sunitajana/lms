@@ -42,6 +42,29 @@ export async function getAllCourse(req, res) {
   }
 }
 
+export async function updateCourse(req, res) {
+  try {
+    const { id } = req.params;
+
+    const updatedCourse = await Course.findOneAndUpdate(
+      { _id: id, teacher: req.user._id },
+      req.body,
+      {returnDocument:"after",runValidators:true }
+    );
+
+    if (!updatedCourse) {
+      return res.status(404).json({ message: "Course not found" });
+    }
+
+    return res.status(200).json({
+      message: "Course updated successfully",
+      updatedCourse,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 export async function deleteCourse(req, res) {
   try {
     const { id } = req.params;
