@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 const TeacherOverview = () => {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
   const [courseSearch, setCourseSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [coursePage, setCoursePage] = useState(1);
@@ -29,6 +30,14 @@ const TeacherOverview = () => {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       withCredentials: true,
     };
+  };
+
+  // ডেটাবেসের আসল status ফিল্ড ("publish" / "published" / "draft") চেক করার হেল্পার
+  const checkIsPublished = (course) => {
+    const rawStatus = (course.status || "").toString().toLowerCase().trim();
+    if (rawStatus === "publish" || rawStatus === "published") return true;
+    if (rawStatus === "draft") return false;
+    return course.isPublished === true;
   };
 
   const extractArray = (data) => {
@@ -56,6 +65,35 @@ const TeacherOverview = () => {
     }
   };
 
+  // সরাসরি ড্যাশবোর্ড থেকে Publish <-> Draft টগল করা (/api/course/updateCourseStutas/:id)
+  const handleToggleStatus = async (course) => {
+    const currentlyPublished = checkIsPublished(course);
+    const nextStatus = currentlyPublished ? "draft" : "publish";
+
+    try {
+      setUpdatingId(course._id);
+      await axios.put(
+        `${BASE_URL}/course/updateCourseStutas/${course._id}`,
+        { status: nextStatus },
+        getAuthConfig()
+      );
+
+      setCourses((prev) =>
+        prev.map((c) => (c._id === course._id ? { ...c, status: nextStatus } : c))
+      );
+      if (selectedCourse?._id === course._id) {
+        setSelectedCourse((prev) => ({ ...prev, status: nextStatus }));
+      }
+      toast.success(
+        nextStatus === "publish" ? "Course published!" : "Course moved to Draft."
+      );
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to update course status.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   useEffect(() => {
     fetchTeacherCourses();
   }, []);
@@ -64,7 +102,7 @@ const TeacherOverview = () => {
     setCoursePage(1);
   }, [courseSearch, statusFilter, coursePerPage]);
 
-  // CSV Export (catagory এবং fees সাপোর্টসহ)
+  // CSV Export
   const handleExportCSV = () => {
     if (courses.length === 0) {
       toast.info("No courses available to export yet.");
@@ -76,7 +114,7 @@ const TeacherOverview = () => {
       const category = c.catagory || c.category || "General";
       const courseFee = c.fees ?? c.price ?? 0;
       const studentsCount = c.enrolledStudents?.length || c.studentsCount || 0;
-      const status = c.isPublished !== false ? "Published" : "Draft";
+      const status = checkIsPublished(c) ? "Published" : "Draft";
       return `#CRS-${i + 101},${title},${category},₹${courseFee},${studentsCount},${status}`;
     });
     const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
@@ -89,9 +127,9 @@ const TeacherOverview = () => {
     toast.success("Course report downloaded!");
   };
 
-  // Metrics Calculation
-  const publishedCount = courses.filter((c) => c.isPublished !== false).length;
-  const draftCount = courses.filter((c) => c.isPublished === false).length;
+  // Metrics Calculation (এখন আসল status অনুযায়ী গণনা হবে)
+  const publishedCount = courses.filter((c) => checkIsPublished(c)).length;
+  const draftCount = courses.filter((c) => !checkIsPublished(c)).length;
   const totalCourses = courses.length;
 
   const totalStudents = courses.reduce(
@@ -107,10 +145,10 @@ const TeacherOverview = () => {
   );
 
   const publishedPercent =
-    totalCourses > 0 ? Math.round((publishedCount / totalCourses) * 100) : 100;
+    totalCourses > 0 ? Math.round((publishedCount / totalCourses) * 100) : 0;
   const draftPercent = totalCourses > 0 ? 100 - publishedPercent : 0;
 
-  // Filter & Search (catagory এবং category দুটোই চেক করবে)
+  // Filter & Search
   const filteredCourses = courses.filter((c) => {
     const title = (c.title || "").toLowerCase();
     const category = (c.catagory || c.category || "").toLowerCase();
@@ -118,7 +156,7 @@ const TeacherOverview = () => {
       title.includes(courseSearch.toLowerCase()) ||
       category.includes(courseSearch.toLowerCase());
 
-    const isPub = c.isPublished !== false;
+    const isPub = checkIsPublished(c);
     if (statusFilter === "published") return matchesSearch && isPub;
     if (statusFilter === "draft") return matchesSearch && !isPub;
     return matchesSearch;
@@ -326,7 +364,7 @@ const TeacherOverview = () => {
                   My Courses Directory
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Manage your curriculum, pricing, and video lectures
+                  Click on status badge to toggle between Draft and Published
                 </p>
               </div>
             </div>
@@ -448,7 +486,7 @@ const TeacherOverview = () => {
                 ) : (
                   paginatedCourses.map((course, idx) => {
                     const globalIndex = (coursePage - 1) * coursePerPage + idx;
-                    const isPublished = course.isPublished !== false;
+                    const isPublished = checkIsPublished(course);
                     const enrolledCount =
                       course.enrolledStudents?.length || course.studentsCount || 0;
                     const displayCategory = course.catagory || course.category || "Development";
@@ -510,12 +548,16 @@ const TeacherOverview = () => {
                           {enrolledCount}
                         </td>
 
+                        {/* ক্লিকেবল Status ব্যাজ */}
                         <td className="whitespace-nowrap px-4 py-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-2xs ${
+                          <button
+                            onClick={() => handleToggleStatus(course)}
+                            disabled={updatingId === course._id}
+                            title="Click to switch between Draft and Published"
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-2xs transition hover:scale-105 disabled:opacity-50 ${
                               isPublished
-                                ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-inset ring-emerald-500/30"
-                                : "bg-amber-500/15 text-amber-700 ring-1 ring-inset ring-amber-500/30"
+                                ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-inset ring-emerald-500/30 hover:bg-emerald-500/25"
+                                : "bg-amber-500/15 text-amber-700 ring-1 ring-inset ring-amber-500/30 hover:bg-amber-500/25"
                             }`}
                           >
                             <span
@@ -523,8 +565,12 @@ const TeacherOverview = () => {
                                 isPublished ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
                               }`}
                             ></span>
-                            {isPublished ? "Published" : "Draft"}
-                          </span>
+                            {updatingId === course._id
+                              ? "Updating..."
+                              : isPublished
+                              ? "Published"
+                              : "Draft"}
+                          </button>
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-right">
@@ -601,6 +647,18 @@ const TeacherOverview = () => {
 
                 <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs">
                   <div className="flex items-center justify-between border-b border-slate-200/60 pb-2.5">
+                    <span className="text-slate-500">Current Status</span>
+                    <span
+                      className={`font-bold ${
+                        checkIsPublished(selectedCourse)
+                          ? "text-emerald-600"
+                          : "text-amber-600"
+                      }`}
+                    >
+                      {checkIsPublished(selectedCourse) ? "Published" : "Draft"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-slate-200/60 pb-2.5">
                     <span className="text-slate-500">Course Fees</span>
                     <span className="font-extrabold text-slate-900">
                       ₹{selectedCourse.fees ?? selectedCourse.price ?? 0}
@@ -629,20 +687,34 @@ const TeacherOverview = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
+            <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
               <button
-                onClick={() => setSelectedCourse(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                onClick={() => handleToggleStatus(selectedCourse)}
+                disabled={updatingId === selectedCourse._id}
+                className={`rounded-xl px-3.5 py-2 text-xs font-bold text-white shadow-xs transition ${
+                  checkIsPublished(selectedCourse)
+                    ? "bg-amber-500 hover:bg-amber-600"
+                    : "bg-emerald-600 hover:bg-emerald-700"
+                }`}
               >
-                Close
+                {checkIsPublished(selectedCourse) ? "Move to Draft" : "Publish Now"}
               </button>
-              <Link
-                to={`/teacher-dashboard/course/${selectedCourse._id}/content`}
-                onClick={() => setSelectedCourse(null)}
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
-              >
-                Manage Lectures →
-              </Link>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSelectedCourse(null)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                >
+                  Close
+                </button>
+                <Link
+                  to={`/teacher-dashboard/course/${selectedCourse._id}/content`}
+                  onClick={() => setSelectedCourse(null)}
+                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
+                >
+                  Manage Lectures →
+                </Link>
+              </div>
             </div>
           </div>
         </div>
