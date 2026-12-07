@@ -1,106 +1,440 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 export default function MyCourses() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const BASE_URL = "https://lms-d6s3.onrender.com/api";
+
+  const getAuthConfig = () => {
+    const token =
+      localStorage.getItem("token") || localStorage.getItem("accessToken");
+    return {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      withCredentials: true,
+    };
+  };
+
+  const fetchMyCourses = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(
+        `${BASE_URL}/teacher/courses`,
+        getAuthConfig()
+      );
+      const list = Array.isArray(res.data)
+        ? res.data
+        : res.data?.courses || [];
+      setCourses(list);
+    } catch (error) {
+      console.error("Error fetching teacher courses:", error);
+      setCourses([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchMyCourses = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const res = await axios.get(
-          "https://lms-d6s3.onrender.com/api/teacher/courses",
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-        setCourses(res.data.courses || res.data || []);
-      } catch (error) {
-        console.error("Error fetching teacher courses:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchMyCourses();
   }, []);
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-slate-800">My Courses</h2>
-          <p className="text-sm text-slate-500">
-            Manage your published and draft courses
-          </p>
-        </div>
-        <Link
-          to="/teacher-dashboard/create-course"
-          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
-        >
-          + New Course
-        </Link>
-      </div>
+  // Delete Course Confirmation
+  const confirmDeleteCourse = async (courseId, toastId) => {
+    toast.dismiss(toastId);
+    try {
+      await axios.delete(
+        `${BASE_URL}/teacher/courses/${courseId}`,
+        getAuthConfig()
+      );
+      setCourses((prev) => prev.filter((c) => c._id !== courseId));
+      toast.success("Course deleted successfully!");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to delete course."
+      );
+    }
+  };
 
-      {loading ? (
-        <p className="py-10 text-center text-sm text-slate-500">
-          Loading your courses...
-        </p>
-      ) : courses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-slate-700">
-            You haven't created any courses yet.
+  const handleDeleteCourse = (courseId) => {
+    toast.warn(
+      ({ closeToast }) => (
+        <div className="p-1">
+          <p className="text-sm font-bold text-slate-900">
+            Delete this course permanently?
           </p>
-          <Link
-            to="/teacher-dashboard/create-course"
-            className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white"
-          >
-            Create Your First Course
-          </Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => (
-            <div
-              key={course._id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+          <p className="mt-1 text-xs text-slate-500">
+            All lectures and curriculum inside this course will be removed.
+          </p>
+          <div className="mt-3 flex items-center justify-end gap-2">
+            <button
+              onClick={closeToast}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <div>
-                <img
-                  src={
-                    course.thumbnail ||
-                    "https://via.placeholder.com/400x200?text=Course+Thumbnail"
-                  }
-                  alt={course.title}
-                  className="h-44 w-full object-cover"
+              Cancel
+            </button>
+            <button
+              onClick={() => confirmDeleteCourse(courseId, closeToast)}
+              className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+            >
+              Yes, Delete
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        position: "top-center",
+        autoClose: false,
+        closeOnClick: false,
+        draggable: false,
+      }
+    );
+  };
+
+  // Counts & Filtering
+  const publishedCount = courses.filter((c) => c.isPublished !== false).length;
+  const draftCount = courses.filter((c) => c.isPublished === false).length;
+
+  const filteredCourses = courses.filter((course) => {
+    const title = (course.title || "").toLowerCase();
+    const category = (course.category || "").toLowerCase();
+    const matchesSearch =
+      title.includes(searchQuery.toLowerCase()) ||
+      category.includes(searchQuery.toLowerCase());
+
+    const isPub = course.isPublished !== false;
+    if (statusFilter === "published") return matchesSearch && isPub;
+    if (statusFilter === "draft") return matchesSearch && !isPub;
+    return matchesSearch;
+  });
+
+  const getFallbackGradient = (index) => {
+    const gradients = [
+      "from-indigo-600 via-violet-600 to-purple-700",
+      "from-blue-600 via-sky-500 to-cyan-500",
+      "from-emerald-500 via-teal-600 to-cyan-700",
+      "from-amber-500 via-orange-500 to-rose-500",
+      "from-purple-600 via-fuchsia-600 to-pink-600",
+    ];
+    return gradients[index % gradients.length];
+  };
+
+  return (
+    <div className="sunitajana_teacher_courses min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-purple-50/60 p-4 sm:p-6 lg:p-8 text-slate-900">
+      <div className="mx-auto max-w-7xl space-y-6">
+        {/* Top Header Card */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-sm shadow-indigo-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-ping"></span>
+                COURSE CATALOG
+              </span>
+              <span className="text-xs font-medium text-slate-400">
+                {courses.length} Total Courses
+              </span>
+            </div>
+            <h1 className="mt-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
+              My Published & Draft Courses
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+              Manage your course thumbnails, pricing, and video lecture modules.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={fetchMyCourses}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
+            >
+              <svg
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                 />
-                <div className="p-5">
-                  <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
-                    {course.category}
+              </svg>
+              Refresh
+            </button>
+
+            <Link
+              to="/teacher-dashboard/create-course"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95 active:scale-[0.98]"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Create New Course
+            </Link>
+          </div>
+        </div>
+
+        {/* Filter Tabs & Search Toolbar */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-indigo-100/80 bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              {
+                key: "all",
+                label: "All Courses",
+                count: courses.length,
+                activeGrad: "from-indigo-600 to-violet-600",
+              },
+              {
+                key: "published",
+                label: "Published",
+                count: publishedCount,
+                activeGrad: "from-emerald-500 to-teal-600",
+              },
+              {
+                key: "draft",
+                label: "Drafts",
+                count: draftCount,
+                activeGrad: "from-amber-500 to-orange-500",
+              },
+            ].map((tab) => {
+              const isActive = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setStatusFilter(tab.key)}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                    isActive
+                      ? `bg-gradient-to-r ${tab.activeGrad} text-white shadow-sm`
+                      : "bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
+                      isActive
+                        ? "bg-white/25 text-white"
+                        : "bg-white text-slate-700"
+                    }`}
+                  >
+                    {tab.count}
                   </span>
-                  <h3 className="mt-2 line-clamp-1 text-lg font-bold text-slate-800">
-                    {course.title}
-                  </h3>
-                  <p className="mt-1 text-sm font-extrabold text-slate-900">
-                    ₹{course.price}
-                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <svg
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search course title or category..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-xl border border-indigo-100 bg-indigo-50/40 py-2 pl-10 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-indigo-500/15"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Courses Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[...Array(3)].map((_, idx) => (
+              <div
+                key={idx}
+                className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white"
+              >
+                <div className="h-48 w-full bg-slate-200"></div>
+                <div className="space-y-3 p-5">
+                  <div className="h-4 w-24 rounded-full bg-slate-200"></div>
+                  <div className="h-5 w-3/4 rounded bg-slate-200"></div>
+                  <div className="h-4 w-1/2 rounded bg-slate-100"></div>
                 </div>
               </div>
-
-              <div className="border-t border-slate-100 bg-slate-50 px-5 py-3">
-                <Link
-                  to={`/teacher-dashboard/course/${course._id}/content`}
-                  className="block w-full rounded-lg bg-slate-800 py-2 text-center text-xs font-bold text-white transition hover:bg-blue-600"
-                >
-                  Manage Lectures & Content →
-                </Link>
-              </div>
+            ))}
+          </div>
+        ) : filteredCourses.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-indigo-200 bg-white/90 p-14 text-center shadow-xs">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-2xl text-white shadow-lg shadow-indigo-500/25">
+              📚
             </div>
-          ))}
-        </div>
-      )}
+            <h3 className="mt-4 text-lg font-extrabold text-slate-900">
+              {courses.length === 0
+                ? "You haven't created any courses yet"
+                : "No matching courses found"}
+            </h3>
+            <p className="mx-auto mt-1 max-w-md text-xs sm:text-sm text-slate-500">
+              {courses.length === 0
+                ? "Build your first course with structured video lectures, thumbnail, and Razorpay pricing."
+                : "Try clearing your search filter to view all courses."}
+            </p>
+            {courses.length === 0 && (
+              <Link
+                to="/teacher-dashboard/create-course"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95"
+              >
+                + Create Your First Course
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredCourses.map((course, idx) => {
+              const isPublished = course.isPublished !== false;
+              const lectureCount = course.lectures?.length || 0;
+              const studentCount =
+                course.enrolledStudents?.length || course.studentsCount || 0;
+
+              return (
+                <div
+                  key={course._id || idx}
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-indigo-100/80 bg-white shadow-md shadow-indigo-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10"
+                >
+                  <div>
+                    {/* Thumbnail Section with Overlay Badges */}
+                    <div className="relative h-48 w-full overflow-hidden">
+                      {course.thumbnail ? (
+                        <img
+                          src={course.thumbnail}
+                          alt={course.title}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div
+                          className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${getFallbackGradient(
+                            idx
+                          )} p-6 text-center text-white`}
+                        >
+                          <span className="text-lg font-extrabold tracking-tight opacity-90">
+                            {course.title}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Top Left Status Pill */}
+                      <span
+                        className={`absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur-md ${
+                          isPublished
+                            ? "bg-emerald-500/90 text-white"
+                            : "bg-amber-500/90 text-white"
+                        }`}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-white"></span>
+                        {isPublished ? "Published" : "Draft"}
+                      </span>
+
+                      {/* Top Right Price Tag */}
+                      <span className="absolute right-3.5 top-3.5 rounded-xl bg-slate-950/75 px-3 py-1 text-xs font-extrabold text-white backdrop-blur-md">
+                        {Number(course.price) > 0 ? `₹${course.price}` : "FREE"}
+                      </span>
+                    </div>
+
+                    {/* Course Body */}
+                    <div className="p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700">
+                          {course.category || "Development"}
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-400">
+                          {course.level || "All Levels"}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3 line-clamp-1 text-base font-extrabold text-slate-900 transition group-hover:text-indigo-600">
+                        {course.title}
+                      </h3>
+
+                      {course.description && (
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                          {course.description}
+                        </p>
+                      )}
+
+                      {/* Quick Metrics Row */}
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold text-slate-500">
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-indigo-500">🎬</span>
+                          {lectureCount} Lectures
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-sky-500">🎓</span>
+                          {studentCount} Students
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card Footer Actions */}
+                  <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+                    <Link
+                      to={`/teacher-dashboard/course/${course._id}/content`}
+                      className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-center text-xs font-bold text-white shadow-xs transition hover:opacity-95"
+                    >
+                      + Manage Lectures
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCourse(course._id)}
+                      title="Delete Course"
+                      className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-rose-600 transition hover:bg-rose-600 hover:text-white"
+                    >
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
