@@ -85,3 +85,32 @@ export async function deleteCourse(req, res) {
     return res.status(500).json({ message: error.message });
   }
 }
+
+
+export async function updateCourseStutas(req, res) {
+  try {
+    const { id } = req.params;
+    const { status } = req.body; // এখানে req.params এর বদলে req.body হবে
+
+    if (!status) {
+      return res.status(400).json({ message: "Status is required" });
+    }
+
+    const updateStatus = await Course.findOneAndUpdate(
+      { _id: id, teacher: req.user._id },
+      { $set: { status: status } },
+      { returnDocument: "after", runValidators: true }
+    );
+
+    if (!updateStatus) {
+      return res.status(404).json({ message: "Course not found" });
+    }
+
+    return res.status(200).json({
+      message: "Status updated successfully",
+      updateStatus,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}

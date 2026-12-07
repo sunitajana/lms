@@ -31,7 +31,7 @@ const courseSchema=new mongoose.Schema({
     },
     status:{
         type:String,
-        enum:["draft","publist"],
+        enum:["draft","publish"],
         default:"draft",
 
     }
