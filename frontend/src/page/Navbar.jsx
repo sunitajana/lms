@@ -104,7 +104,7 @@ export default function Navbar() {
   const role = user?.role?.toLowerCase();
   const dashboardRoute =
     role === "admin"
-      ? "/dashboard"
+      ? "/dashboard"    
       : role === "teacher"
       ? "/teacher-dashboard"
       : role === "student"
